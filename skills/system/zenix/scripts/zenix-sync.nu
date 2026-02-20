@@ -78,12 +78,31 @@ def gen_export [script_path: string, skill_name: string] {
         $desc_lines | first | str replace -r '^# description:\s*' ''
     }
 
-    # Parse def main signature (handles both `def main` and `def --wrapped main`)
-    let main_lines = ($lines | where {|l| ($l | str trim) =~ '^def\s+(--wrapped\s+)?main' })
-    let main_line = if ($main_lines | is-empty) { "def main [] {" } else { $main_lines | first }
+    # Parse def main signature (handles multi-line and both `def main` and `def --wrapped main`)
+    # Find the line index where def main starts
+    let main_idx = ($lines | enumerate | where {|e| ($e.item | str trim | str starts-with "def main") or ($e.item | str trim | str starts-with "def --wrapped main") } | get -o 0 | get -o index)
+    let main_line = if $main_idx != null { $lines | get $main_idx } else { "def main [] {" }
     let is_wrapped = ($main_line | str contains "--wrapped")
-    let main_match = ($main_line | parse -r 'def\s+(--wrapped\s+)?main\s*\[(?<sig>[^\]]*)\]')
-    let signature = if ($main_match | is-empty) { "" } else { $main_match | first | get sig }
+
+    # Extract signature: join lines from def main [ ... ] (may span multiple lines)
+    let signature = if $main_idx == null {
+        ""
+    } else {
+        # Collect from main_idx onward until we find the closing ] {
+        let after = ($lines | skip $main_idx)
+        let before_close = ($after | take while {|l| not ($l | str contains "] {") })
+        let close_line = ($after | skip ($before_close | length) | get -o 0 | default "")
+        let sig_lines = ($before_close | append $close_line)
+        # Strip inline comments before joining
+        let cleaned = ($sig_lines | each {|l| $l | str replace -r '#.*$' '' | str trim } | where {|l| $l != "" })
+        let joined = ($cleaned | str join " ")
+        let m = ($joined | parse -r 'def\s+(--wrapped\s+)?main\s*\[(?<sig>[^\]]*)\]')
+        if ($m | is-empty) {
+            ""
+        } else {
+            $m | first | get sig | str replace -ra '\s+' ' ' | str trim
+        }
+    }
 
     # Build argument forwarding
     let forwarding = (build_forwarding $signature)
@@ -104,26 +123,53 @@ def gen_export [script_path: string, skill_name: string] {
 
 # Parse signature and build forwarding args
 # "task: string" → "$task"
+# "task?: string" → "...(if $task != null { [$task] } else { [] })"
 # "...args: string" → "...$args"
 # "--short" → "...(if $short { [--short] } else { [] })"
+# "--mode(-m): string" → "...(if $mode != null { [--mode $mode] } else { [] })"
 def build_forwarding [sig: string] {
     if ($sig | str trim | is-empty) { return "" }
 
-    $sig
-    | split row ","
-    | each {|param|
-        let p = ($param | str trim)
+    # Split params: by comma if present, otherwise by recognizing param boundaries
+    let params = if ($sig | str contains ",") {
+        $sig | split row "," | each {|p| $p | str trim } | where {|p| $p != "" }
+    } else {
+        # Multi-line (joined): split on boundaries between params
+        # Each param starts with: --, ..., or a word char
+        $sig | str trim
+        | str replace -ra '(--|\.\.\.)' '|||${1}'  # mark boundaries before -- and ...
+        | str replace -ra '\s+([a-z]\w*[\?:])'  '|||${1}'  # mark boundaries before positional params
+        | split row "|||"
+        | each {|p| $p | str trim }
+        | where {|p| $p != "" }
+    }
+
+    $params
+    | each {|p|
         if ($p | str starts-with "...") {
             # Rest arg: ...args: string → ...$args
             let name = ($p | split row ":" | first | str trim | str replace "..." "")
             $"...$($name)"
         } else if ($p | str starts-with "--") {
-            # Boolean flag: --short → conditional spread
-            let flag = ($p | split row "(" | first | str trim)
-            let name = ($flag | str replace "--" "")
-            $"...\(if $($name) { [($flag)] } else { [] }\)"
+            # Flag: --mode(-m): string, --model: string, or --short (boolean)
+            # Extract flag name: strip alias (...) and type annotation
+            let without_type = ($p | str replace -r ':\s*(string|int|float|number|path|glob|any).*$' '')
+            let flag_part = ($without_type | str replace -r '\(-.\)' '' | str trim)  # --mode
+            let name = ($flag_part | str replace "--" "" | str replace -a "-" "_")    # mode (hyphens → underscores for nu vars)
+            let has_type = (($p | str contains ": string") or ($p | str contains ": int") or ($p | str contains ": float"))
+            if $has_type {
+                # Valued flag: --mode(-m): string → conditional with value
+                $"...\(if $($name) != null { [($flag_part) $($name)] } else { [] }\)"
+            } else {
+                # Boolean flag: --short → conditional
+                $"...\(if $($name) { [($flag_part)] } else { [] }\)"
+            }
+        } else if ($p | str contains "?") {
+            # Optional positional: prompt?: string → conditional
+            let name = ($p | split row "?" | first | str trim)
+            $"...\(if $($name) != null { [$($name)] } else { [] }\)"
         } else {
-            # Positional: task: string → $task
+            # Required positional: task: string → $task
             let name = ($p | split row ":" | first | str trim)
             $"$($name)"
         }

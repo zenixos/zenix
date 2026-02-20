@@ -1,39 +1,41 @@
 # Provider Configuration
-# Models, frameworks, and modes for the agent skill
+# Three layers: providers → models → frameworks
 
 # ─────────────────────────────────────────────────────────────
-# Models
+# Providers — endpoint + auth
+# ─────────────────────────────────────────────────────────────
+providers:
+  anthropic:
+    endpoint: https://api.anthropic.com/v1/messages
+    key_env: ANTHROPIC_API_KEY
+
+# ─────────────────────────────────────────────────────────────
+# Models — provider reference + model ID
 # ─────────────────────────────────────────────────────────────
 models:
   opus:
     provider: anthropic
-    model: claude-opus-4-5
-    endpoint: https://api.anthropic.com/v1/messages
-    key_env: ANTHROPIC_API_KEY
-
+    id: claude-opus-4-5
   sonnet:
     provider: anthropic
-    model: claude-sonnet-4-5-20250929
-    endpoint: https://api.anthropic.com/v1/messages
-    key_env: ANTHROPIC_API_KEY
-
+    id: claude-sonnet-4-5-20250929
   haiku:
     provider: anthropic
-    model: claude-haiku-4-5-20251001
-    endpoint: https://api.anthropic.com/v1/messages
-    key_env: ANTHROPIC_API_KEY
+    id: claude-haiku-4-5-20251001
 
 # ─────────────────────────────────────────────────────────────
-# Frameworks
+# Frameworks — command + arg templates + modes
 # ─────────────────────────────────────────────────────────────
 frameworks:
   default: claude-code
 
   claude-code:
     command: claude
-    workspace_prefix: cc
-    default_model: opus
-    default_mode: bypass
+    prefix: cc
+    tmux: true
+    defaults:
+      model: opus
+      mode: bypass
     modes:
       bypass: --permission-mode bypassPermissions
       auto: --allow-dangerously-skip-permissions --permission-mode acceptEdits
