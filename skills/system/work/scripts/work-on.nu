@@ -1,0 +1,6 @@
+#!/usr/bin/env nu
+# description: Start work on a task
+
+def main [task: string] {
+    print $"TODO: work on ($task)"
+}
