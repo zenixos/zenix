@@ -1,0 +1,22 @@
+# Global service access control
+# Controls which devices and users can connect to each service.
+#
+# If a skill is not listed here, access is allowed by default
+# (development mode). Add explicit rules for production.
+
+services:
+  # Example: restrict wechat to specific devices/users
+  # wechat:
+  #   port: 8900
+  #   access:
+  #     - device: macbook-pro
+  #       user: zhengyishen@github
+  #     - device: imac
+  #       user: "*"
+
+  # Example: allow all tailnet users for shared services
+  # yt-transcript:
+  #   port: 8900
+  #   access:
+  #     - device: "*"
+  #       user: "*"

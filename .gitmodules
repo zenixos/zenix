@@ -1,0 +1,30 @@
+[submodule "skills/community/wechat"]
+	path = skills/community/wechat
+	url = https://github.com/zhengyishen0/zenix-wechat.git
+[submodule "skills/core/memory"]
+	path = skills/core/memory
+	url = https://github.com/zhengyishen0/zenix-memory.git
+[submodule "skills/core/browser"]
+	path = skills/core/browser
+	url = https://github.com/zhengyishen0/zenix-browser.git
+[submodule "skills/community/proxy"]
+	path = skills/community/proxy
+	url = https://github.com/zhengyishen0/zenix-proxy.git
+[submodule "skills/community/diagnose"]
+	path = skills/community/diagnose
+	url = https://github.com/zhengyishen0/zenix-diagnose.git
+[submodule "skills/community/feishu"]
+	path = skills/community/feishu
+	url = https://github.com/zhengyishen0/zenix-feishu.git
+[submodule "skills/community/google"]
+	path = skills/community/google
+	url = https://github.com/zhengyishen0/zenix-google.git
+[submodule "skills/community/md2pdf"]
+	path = skills/community/md2pdf
+	url = https://github.com/zhengyishen0/zenix-md2pdf.git
+[submodule "skills/community/screenshot"]
+	path = skills/community/screenshot
+	url = https://github.com/zhengyishen0/zenix-screenshot.git
+[submodule "skills/community/yt-transcript"]
+	path = skills/community/yt-transcript
+	url = https://github.com/zhengyishen0/zenix-yt-transcript.git

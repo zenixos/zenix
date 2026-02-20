@@ -1,0 +1,5 @@
+name: task-scheduler
+description: "Layer 2: Check scheduled tasks every minute"
+type: cron
+schedule: "* * * * *"
+action: ./task-scheduler.sh

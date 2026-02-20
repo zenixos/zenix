@@ -1,0 +1,18 @@
+# Example: wechat user permissions
+# Copy to: skills/community/wechat/config/users.yaml
+
+users:
+  zhengyishen@github:
+    wechat_id: wxid_abc123456
+    commands:
+      - search
+      - read
+      - sync
+      - export
+
+  wife@github:
+    wechat_id: wxid_def789012
+    commands:
+      - search
+      - read
+      # No sync/export - read only

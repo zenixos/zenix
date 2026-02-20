@@ -1,0 +1,17 @@
+# VCS Command Policy
+#
+# Direct jj/git commands require user permission (Claude Code prompts for approval).
+#
+# | Policy        | Description                                                    |
+# |---------------|----------------------------------------------------------------|
+# | Preferred     | Use `work` commands (work on, work done, work clean)           |
+# | Allowed       | Direct jj/git with user permission for edge cases              |
+# | No hard block | Commands not blocked by hooks — permission system handles it   |
+#
+# To re-enable blocking, uncomment patterns below:
+
+# - pattern: "(^|&&|;|\\|)\\s*jj(\\s|$)"
+#   message: "jj is disabled. Use 'work' commands instead."
+#
+# - pattern: "(^|&&|;|\\|)\\s*git(\\s|$)"
+#   message: "git is disabled. Use 'work' commands instead."

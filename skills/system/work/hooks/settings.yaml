@@ -1,0 +1,13 @@
+# Work skill hooks - enforce workspace usage and sync
+
+- event: PreToolUse
+  scope: claude-code
+  matcher: Edit|Write|Bash
+  script: guard-main.sh
+  description: Block edits outside workspace, dangerous commands
+
+- event: PostToolUse
+  scope: claude-code
+  matcher: Edit|Write
+  script: jj-workspace-sync.sh
+  description: Sync jj workspace after file edits

@@ -1,0 +1,33 @@
+# === Directories (track folder, ignore contents) ===
+/data/**
+!/data/.gitkeep
+
+/bin/**
+!/bin/.gitkeep
+
+/tmp/
+/.tmp/
+
+# === Secrets ===
+.env
+.env.*
+
+# === ML Models ===
+pretrained_models/
+*.mlmodelc/
+*.ckpt
+*.safetensors
+
+# === OS & Editors ===
+.DS_Store
+*.swp
+*~
+
+# === Version Control ===
+.jj/
+
+# === Workspace ===
+.repo_root
+
+# === Config (ignored entirely) ===
+/.claude/

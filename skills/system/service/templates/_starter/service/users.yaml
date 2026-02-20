@@ -1,0 +1,24 @@
+# User permissions for {{name}}
+# Location: config/users.yaml
+#
+# Controls which users can access this service and what they can do.
+# If this file doesn't exist or is empty, all users are allowed.
+
+users:
+  # Example user with full access:
+  # alice@github:
+  #   # Skill-specific user mapping (optional)
+  #   account_id: user_123
+  #
+  #   # Allowed commands (empty = all commands)
+  #   commands:
+  #     - search
+  #     - read
+  #     - sync
+  #
+  # Example user with read-only access:
+  # bob@github:
+  #   account_id: user_456
+  #   commands:
+  #     - search
+  #     - read

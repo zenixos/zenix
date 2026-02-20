@@ -1,0 +1,19 @@
+# Service configuration for {{name}}
+# Location: config/service.yaml
+#
+# Controls how this skill operates as a network service.
+# Enable with: zenix service expose {{name}}
+
+service:
+  # Mode: how to handle multiple hosts
+  #   aggregate - call all hosts with user's account, merge results
+  #   fastest   - route to lowest latency host (stateless services)
+  mode: fastest
+
+  # Default timeout for all commands (milliseconds)
+  timeout_ms: 5000
+
+  # Per-command timeout overrides
+  commands:
+    # example:
+    #   timeout_ms: 10000

@@ -1,0 +1,16 @@
+# Example: browser service config
+# Copy to: skills/community/browser/config/service.yaml
+
+service:
+  mode: aggregate         # User sessions are per-host
+  timeout_ms: 10000
+
+  commands:
+    open:
+      timeout_ms: 15000
+    screenshot:
+      timeout_ms: 10000
+    pdf:
+      timeout_ms: 30000
+    history:
+      timeout_ms: 5000

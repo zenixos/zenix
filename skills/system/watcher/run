@@ -1,0 +1,6 @@
+#!/usr/bin/env zsh
+# watcher - Auto-discover and manage yaml-based watchers
+set -euo pipefail
+SKILL_DIR="${0:A:h}"
+source "$ZENIX_DIR/lib/skill-router.sh"
+skill_cmd "$@"

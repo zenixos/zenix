@@ -1,0 +1,22 @@
+# Hooks for {{name}}
+# Run `zenix hook build` after editing.
+#
+# Events: SessionStart, SessionEnd, SubagentStart, UserPromptSubmit, PreToolUse, PostToolUse, PreCompact
+# Zenix:  SkillStart, SkillEnd (scope: zenix)
+
+# - event: SessionStart
+#   scope: claude-code        # claude-code | zenix
+#   script: on-start.sh       # relative to hooks/
+#   description: Init state   # shown in `zenix hook list`
+#
+# - event: PreToolUse
+#   scope: claude-code
+#   matcher: Edit|Write       # optional: regex filter
+#   script: pre-edit.sh
+#   timeout: 30               # optional: seconds
+#   description: Validate before edits
+#
+# - event: SkillStart
+#   scope: zenix              # zenix-managed, not in settings.json
+#   script: ensure-env.sh
+#   description: Setup before skill runs

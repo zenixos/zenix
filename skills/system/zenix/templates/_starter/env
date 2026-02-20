@@ -1,0 +1,4 @@
+# @ignore                                    # uncomment to skip loading at shell startup
+# SKILL_DIR is auto-set before this file is sourced
+# export {{NAME}}_CONFIG="$SKILL_DIR/config/settings.yaml"
+# export {{NAME}}_DATA="$SKILL_DIR/data"

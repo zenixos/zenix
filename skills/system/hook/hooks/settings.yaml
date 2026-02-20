@@ -1,0 +1,6 @@
+# Infrastructure hooks
+
+- event: SessionStart
+  scope: claude-code
+  script: rebuild-if-stale.sh
+  description: Auto-rebuild hooks when yaml configs change

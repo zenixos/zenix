@@ -1,0 +1,25 @@
+# User permissions template
+# Copy to: skills/<category>/<skill>/config/users.yaml
+#
+# If this file doesn't exist, all users are allowed.
+# If this file exists but is empty, all users are allowed.
+# If users are defined, only listed users can access.
+
+users:
+  # Example user with full access:
+  # alice@github:
+  #   # Skill-specific user mapping (optional)
+  #   account_id: user_123
+  #
+  #   # Allowed commands (empty = all commands)
+  #   commands:
+  #     - search
+  #     - read
+  #     - sync
+  #
+  # Example user with read-only access:
+  # bob@github:
+  #   account_id: user_456
+  #   commands:
+  #     - search
+  #     - read

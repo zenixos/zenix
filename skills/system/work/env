@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+
+# Disable interactive editor for jj (agents can't use interactive editors)
+export JJ_EDITOR=true
+
+# No UPPERCASE aliases - all jj/git blocked
+# For exceptional cases, use the super agent (see agent.md)

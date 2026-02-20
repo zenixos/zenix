@@ -1,0 +1,10 @@
+# Data symlink (points to ~/.zenix/data/{{name}}/)
+data
+
+# Local overrides
+*.local
+*.local.*
+
+# Temporary files
+.tmp/
+*.tmp

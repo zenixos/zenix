@@ -1,0 +1,14 @@
+# Example: agent service config
+# Copy to: skills/system/agent/config/service.yaml
+
+service:
+  mode: fastest           # Stateless - any host can spawn agents
+  timeout_ms: 300000      # Agents run long
+
+  commands:
+    spawn:
+      timeout_ms: 300000
+    list:
+      timeout_ms: 5000
+    status:
+      timeout_ms: 5000
