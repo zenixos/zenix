@@ -17,7 +17,7 @@ export def main [
 
     # Session setup
     let session_id = (uuidgen | str trim | str downcase)
-    let display_id = $"($ctx.prefix)-($session_id | str substring 0..8)"
+    let display_id = $"($ctx.prefix)-($session_id | str substring 0..7)"
     let workspace = ($env.HOME | path join $".workspace/($display_id)")
     let project = (try { git rev-parse --show-toplevel | str trim } catch { pwd })
     mkdir $workspace

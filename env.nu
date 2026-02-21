@@ -2,6 +2,7 @@
 
 const ZENIX_ROOT_DIR = (path self | path dirname)
 $env.ZENIX_ROOT = $ZENIX_ROOT_DIR
+
 # Module search path
 const NU_LIB_DIRS = [
     (path self | path dirname | path join "system")

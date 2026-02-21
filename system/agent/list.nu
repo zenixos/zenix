@@ -1,70 +1,73 @@
 #!/usr/bin/env nu
-# description: Interactive session picker
+# description: List sessions or interactive picker
 
-use ./lib/config.nu
+use ./lib/session.nu
 use ./resume.nu
 
 const AGENT_DIR = (path self | path dirname)
 const INDEX_FILE = ($AGENT_DIR | path join "data/sessions.tsv")
 
-def get-title [session_id: string, session_dir: string] {
-    let pattern = $"($session_dir | path expand)/**/($session_id).jsonl"
-    let files = (glob $pattern)
-    if ($files | is-empty) { return "" }
-    let lines = (open ($files | first) | lines | take 20)
-    let user_line = ($lines | where {|l| $l | str contains '"role":"user"'} | first)
-    if ($user_line | is-empty) { return "" }
-    try {
-        $user_line | from json | get content | str substring 0..60
-    } catch { "" }
+def first-line [text: string] {
+    $text | lines | first | str substring 0..40
 }
 
-export def main [] {
-    if not ($INDEX_FILE | path exists) {
-        print "No sessions found. Run: agent sync"
-        return
-    }
+def load-sessions [] {
+    let sessions = if ($INDEX_FILE | path exists) { open $INDEX_FILE } else { [] }
+    if ($sessions | is-empty) { return [] }
 
-    let ctx = (config load)
-    let sessions = (open $INDEX_FILE)
-
-    if ($sessions | is-empty) {
-        print "No sessions found."
-        return
-    }
-
-    # Running zmx sessions
     let running = if (which zmx | is-not-empty) {
         try { zmx list --short | lines } catch { [] }
     } else { [] }
 
-    let session_dir = ($ctx.config.frameworks | get $ctx.fw_name | get -o session_dir | default "")
+    $sessions
+    | each {|s| $s | upsert status (if ($s.display_id in $running) { "run" } else { "sav" }) }
+    | where {|r| ($r.title | is-not-empty) or ($r.project | is-not-empty) }
+    | insert _tier {|r| if $r.status == "run" { 2 } else if ($r.title | is-not-empty) { 1 } else { 0 } }
+    | sort-by _tier updated --reverse
+    | reject _tier
+}
 
-    # Enrich with status + title
-    let enriched = ($sessions
-        | each {|r|
-            let status = if ($r.display_id in $running) { "(running)" } else { "" }
-            let title = if $session_dir != "" {
-                get-title $r.session_id $session_dir
-            } else { "" }
-            $r | insert status $status | insert title $title
-        }
-        | sort-by display_id --reverse
-    )
+# Format session as tab-separated colored line for fzf
+def format-line [r: record] {
+    let green = (ansi green)
+    let dim = (ansi grey)
+    let cyan = (ansi cyan)
+    let nc = (ansi reset)
 
-    # fzf picker
-    let lines = ($enriched
-        | each {|r| [$r.display_id $r.status $r.title] | str join "\t" }
-        | str join "\n"
-    )
+    let marker = if $r.status == "run" { $"($green)[run]($nc)" } else { $"($dim)[sav]($nc)" }
+    let date = if ($r.updated | is-not-empty) { $"($dim)($r.updated)($nc)" } else { "" }
+    let title = if ($r.title | is-not-empty) { first-line $r.title } else { "" }
+    [$marker $"($cyan)($r.display_id)($nc)" $date $title] | str join "\t"
+}
 
-    let selection = ($lines
-        | fzf --delimiter='\t' --with-nth=1,2,3 --header='Select session' --preview-window=hidden
+export def main [
+    --data(-d)    # output table for piping
+] {
+    let sessions = (load-sessions)
+
+    if ($sessions | is-empty) {
+        print "No sessions found. Run: agent sync"
+        return
+    }
+
+    if $data {
+        return ($sessions | each {|r|
+            $r | update project ($r.project | path basename) | update title (first-line $r.title)
+        } | select display_id status title project updated)
+    }
+
+    # Interactive picker — fzf --nth=4 searches only title
+    let lines = ($sessions | each {|r| format-line $r })
+
+    let selected = ($lines | str join "\n"
+        | fzf --ansi --delimiter='\t' --with-nth=1,2,3,4 --nth=4
+              --header="Select session" --height=~20 --reverse --no-info
+              --prompt="Search: "
         | str trim
     )
 
-    if $selection == "" { return }
+    if $selected == "" { return }
 
-    let selected_id = ($selection | split row "\t" | first)
-    resume $selected_id
+    let display_id = ($selected | ansi strip | split row "\t" | get 1 | str trim)
+    resume $display_id
 }
