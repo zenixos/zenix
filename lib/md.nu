@@ -6,7 +6,7 @@
 #   sections: record keyed by header text → section content
 #
 # Usage:
-#   use ~/zenix-lib/md.nu
+#   use ~/zenix/lib/md.nu
 #   let doc = (md parse $path)
 
 export def parse [path: string] {
@@ -47,11 +47,14 @@ export def parse [path: string] {
             let body = ($lines | skip 1 | str join "\n" | str trim)
             { name: $header, body: $body }
         } | reduce -f {} {|it, acc|
-            $acc | insert $it.name $it.body
+            $acc | upsert $it.name $it.body
         }
     } else {
         {}
     }
 
-    { meta: $meta, content: $content, sections: $sections }
+    let dir = ($path | path dirname)
+    let name = ($path | path basename | str replace -r '\.\w+$' '')
+
+    { name: $name, dir: $dir, meta: $meta, content: $content, sections: $sections }
 }

@@ -1,8 +1,0 @@
-# Add shared utilities here (sourced or piped)
-#
-# Examples:
-#   utils.sh     - skill-specific helper functions
-#   parser.sh    - data parsing utilities
-#
-# Usage in scripts:
-#   source "$SKILL_DIR/lib/utils.sh"
