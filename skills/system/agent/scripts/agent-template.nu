@@ -2,19 +2,10 @@
 # description: Run agent from template or list templates
 
 const SKILL_DIR = (path self | path dirname | path dirname)
+const MD_PARSER = (path self | path dirname | path dirname | path dirname | path dirname | path join "zenix/lib/md.nu")
 
-# Parse markdown frontmatter: split on ---, parse YAML middle, return {meta, body}
-def parse-template [path: string] {
-    let content = (open $path --raw)
-    let parts = ($content | split row "---" | skip 1)  # skip empty before first ---
-
-    if ($parts | length) < 2 {
-        return { meta: {}, body: $content }
-    }
-
-    let meta = ($parts | first | str trim | from yaml)
-    let body = ($parts | skip 1 | str join "---" | str trim)  # rejoin in case body contains ---
-    { meta: $meta, body: $body }
+def parse-md [path: string] {
+    nu $MD_PARSER $path | from nuon
 }
 
 def main [
@@ -32,10 +23,10 @@ def main [
             return
         }
         $agents | each {|f|
-            let tpl = (parse-template $f)
+            let parsed = (parse-md $f)
             let tpl_name = ($f | path basename | str replace ".md" "")
             let skill = ($f | path dirname | path dirname | path basename)
-            let desc = ($tpl.meta | get -o description | default "(no description)")
+            let desc = ($parsed.meta | get -o description | default "(no description)")
             { name: $tpl_name, skill: $skill, description: $desc }
         } | table
         return
@@ -55,8 +46,8 @@ def main [
     }
 
     # Parse template
-    let tpl = (parse-template $template_file)
-    let meta = $tpl.meta
+    let parsed = (parse-md $template_file)
+    let meta = $parsed.meta
 
     # Resolve: CLI flags override template frontmatter
     let resolved_mode = if $mode != null { $mode } else { $meta | get -o mode }
@@ -64,7 +55,7 @@ def main [
     let resolved_framework = if $framework != null { $framework } else { $meta | get -o framework }
 
     # Build system prompt: template body + resolved skills
-    mut system_prompt = $tpl.body
+    mut system_prompt = $parsed.content
     let skills_spec = ($meta | get -o skills | default "all")
 
     let skills_content = if $skills_spec == "none" {
@@ -72,11 +63,10 @@ def main [
     } else if $skills_spec == "all" {
         try { zenix list | to text } catch { "" }
     } else {
-        # skills_spec is a list from YAML
         let filters = if ($skills_spec | describe | str starts-with "list") {
             $skills_spec
         } else {
-            $skills_spec | split row ","  | str trim
+            $skills_spec | split row "," | str trim
         }
         try { zenix list ...$filters | to text } catch { "" }
     }

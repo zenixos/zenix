@@ -70,7 +70,7 @@ def main [
         $args = ($args | append ["--add-dir" ($env.HOME | path join ".workspace")])
 
         # Record to session index
-        session-index-add $display_id $session_id $fw_name $project
+        nu ($SKILL_DIR | path join "lib/session.nu") add $display_id $session_id $fw_name $project
 
         # Build session context as system prompt prefix
         let ws_context = ([
@@ -113,15 +113,4 @@ def main [
     } else {
         exec $command ...$args
     }
-}
-
-# Append a row to the session index TSV (with header row)
-def session-index-add [display_id: string, session_id: string, framework: string, project: string] {
-    let index_file = ($SKILL_DIR | path join "data/sessions.tsv")
-    mkdir ($index_file | path dirname)
-    if not ($index_file | path exists) {
-        "display_id\tsession_id\tframework\tproject\n" | save $index_file
-    }
-    let row = ([$display_id $session_id $framework $project] | str join "\t")
-    $"($row)\n" | save --append $index_file
 }
