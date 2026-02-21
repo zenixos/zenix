@@ -10,13 +10,9 @@ def session-lookup [display_id: string] {
 
     # 1. Index lookup (instant)
     if ($index_file | path exists) {
-        let match = (open $index_file
-            | from tsv --noheaders
-            | rename display_id session_id framework project
-            | where display_id == $display_id
-            | last?)
-        if $match != null {
-            return $match
+        let matches = (open $index_file | where display_id == $display_id)
+        if ($matches | is-not-empty) {
+            return ($matches | last)
         }
     }
 
@@ -60,6 +56,9 @@ def session-lookup [display_id: string] {
 def session-index-add [display_id: string, session_id: string, framework: string, project: string] {
     let index_file = ($SKILL_DIR | path join "data/sessions.tsv")
     mkdir ($index_file | path dirname)
+    if not ($index_file | path exists) {
+        "display_id\tsession_id\tframework\tproject\n" | save $index_file
+    }
     let row = ([$display_id $session_id $framework $project] | str join "\t")
     $"($row)\n" | save --append $index_file
 }

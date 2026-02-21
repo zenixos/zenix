@@ -32,7 +32,7 @@ frameworks:
   claude-code:
     command: claude
     prefix: cc
-    tmux: true
+    persist: true
     defaults:
       model: opus
       mode: bypass

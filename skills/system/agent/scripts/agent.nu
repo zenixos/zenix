@@ -106,19 +106,22 @@ def main [
     }
 
     # Execute
-    let use_tmux = (($fw | get -o tmux | default false) and $mode != "once" and $resume == null and (which zmx | is-not-empty))
+    let persist = (($fw | get -o persist | default false) and $mode != "once" and $resume == null and (which zmx | is-not-empty))
 
-    if $use_tmux {
+    if $persist {
         exec zmx attach $display_id $command ...$args
     } else {
         exec $command ...$args
     }
 }
 
-# Append a row to the session index TSV
+# Append a row to the session index TSV (with header row)
 def session-index-add [display_id: string, session_id: string, framework: string, project: string] {
     let index_file = ($SKILL_DIR | path join "data/sessions.tsv")
     mkdir ($index_file | path dirname)
+    if not ($index_file | path exists) {
+        "display_id\tsession_id\tframework\tproject\n" | save $index_file
+    }
     let row = ([$display_id $session_id $framework $project] | str join "\t")
     $"($row)\n" | save --append $index_file
 }
