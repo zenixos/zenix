@@ -1,6 +1,7 @@
 # Agent provider config loading and flag resolution
 
-const CONFIG_FILE = (path self | path dirname | path join "../config/provider.yaml")
+const AGENT_DIR = (path self | path dirname | path join "..")
+const CONFIG_FILE = ($AGENT_DIR | path join "config/provider.yaml")
 
 # Load config, resolve framework
 export def load [--framework: string] {

@@ -1,7 +1,7 @@
 #!/usr/bin/env nu
 # description: List available skills
 
-use ../../lib/md.nu
+use ~/zenix/lib/md.nu
 
 export def main [...filter: string, --short] {
     let skills = (

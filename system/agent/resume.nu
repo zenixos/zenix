@@ -3,6 +3,8 @@
 
 use ./lib/config.nu
 use ./lib/session.nu
+use ./lib/claude-api.nu
+use ./lib/yaml-session.nu
 
 export def main [
     id: string                # display_id (e.g. cc-5786e756)
@@ -29,7 +31,10 @@ export def main [
             print -e "Usage: agent resume <id> --yaml \"prompt\""
             exit 1
         }
-        exec python3 (path self | path dirname | path join "lib/yaml-api.py") --session $s.session_id --framework $s.framework $prompt
+        let messages = (yaml-session load $s.session_id $s.framework
+            | append { role: "user", content: $prompt })
+        claude-api $messages
+        return
     }
 
     let ctx = (config load --framework $s.framework)

@@ -4,7 +4,8 @@
 use ./lib/config.nu
 use ./resume.nu
 
-const INDEX_FILE = (path self | path dirname | path join "data/sessions.tsv")
+const AGENT_DIR = (path self | path dirname)
+const INDEX_FILE = ($AGENT_DIR | path join "data/sessions.tsv")
 
 def get-title [session_id: string, session_dir: string] {
     let pattern = $"($session_dir | path expand)/**/($session_id).jsonl"

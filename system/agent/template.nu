@@ -1,7 +1,7 @@
 #!/usr/bin/env nu
 # description: Run agent from template or list templates
 
-use ../../lib/md.nu
+use ~/zenix/lib/md.nu
 use ./start.nu
 
 export def main [
