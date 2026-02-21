@@ -1,7 +1,7 @@
 #!/usr/bin/env nu
 # description: Create new skill from template
 
-def main [name: string] {
+export def main [name: string] {
     let skills_dir = ($env.ZENIX_ROOT | path join "skills")
     let data_root = ($env.ZENIX_ROOT | path join "data")
     let zenix_dir = ($skills_dir | path join "system" "zenix")

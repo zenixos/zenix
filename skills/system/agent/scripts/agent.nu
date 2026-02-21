@@ -14,7 +14,7 @@ def load-config [] {
     }
 }
 
-def main [
+export def main [
     prompt?: string           # prompt to send (omit for interactive)
     --mode(-m): string        # mode preset (bypass, auto, once, readonly)
     --model: string           # model alias (opus, sonnet, haiku)

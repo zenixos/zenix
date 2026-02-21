@@ -1,7 +1,7 @@
 #!/usr/bin/env nu
 # description: Route to skills (default command)
 
-def --wrapped main [...args] {
+export def --wrapped main [...args] {
     let args = ($args | where {|a| $a != ""})
 
     if ($args | is-empty) {

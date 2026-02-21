@@ -3,7 +3,7 @@
 
 const SKILL_DIR = (path self | path dirname | path dirname)
 
-def main [] {
+export def main [] {
     let config = (open ($SKILL_DIR | path join "config/provider.yaml"))
     let memory_base = ($env | get -o ZENIX_DATA | default ($env.HOME | path join ".zenix/data")) | path join "memory/sessions"
 

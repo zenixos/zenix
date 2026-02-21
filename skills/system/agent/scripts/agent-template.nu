@@ -5,7 +5,7 @@ const SKILL_DIR = (path self | path dirname | path dirname)
 
 use ~/zenix-lib/md.nu
 
-def main [
+export def main [
     name?: string             # template name (omit to list all)
     prompt?: string           # prompt to send
     --mode(-m): string        # mode override (overrides template)

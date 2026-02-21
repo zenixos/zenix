@@ -1,7 +1,7 @@
 #!/usr/bin/env nu
 # description: List available skills
 
-def main [...filter: string, --short] {
+export def main [...filter: string, --short] {
     let skills = (
         glob $"($env.ZENIX_ROOT)/skills/*/*/SKILL.md"
         | each {|md|

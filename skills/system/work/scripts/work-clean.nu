@@ -1,6 +1,6 @@
 #!/usr/bin/env nu
 # description: Clean orphan commits
 
-def main [] {
+export def main [] {
     print "TODO: work clean"
 }

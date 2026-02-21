@@ -3,7 +3,7 @@
 
 const SKILL_DIR = (path self | path dirname | path dirname)
 
-def main [
+export def main [
     id: string                # display_id (e.g. cc-5786e756)
     prompt?: string           # prompt to send
     --yaml(-y)                # resume via YAML + direct API
