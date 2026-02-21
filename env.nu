@@ -1,11 +1,12 @@
 # source ~/Codes/zenix/env.nu
 
-$env.ZENIX_ROOT = $env.FILE_PWD
+# Derive root from own location (works in both source and --env-config)
+const ZENIX_ROOT_DIR = (path self | path dirname)
+$env.ZENIX_ROOT = $ZENIX_ROOT_DIR
 $env.PATH = ($env.PATH | prepend ($env.ZENIX_ROOT | path join "bin"))
-
-# Module search paths (must be const for parse-time use resolution)
 const ZENIX_SKILLS = (path self | path dirname | path join "skills")
-$env.NU_LIB_DIRS = [
+const NU_LIB_DIRS = [
+    ($ZENIX_ROOT_DIR | path join "lib")
     ($ZENIX_SKILLS | path join "system")
     ($ZENIX_SKILLS | path join "core")
     ($ZENIX_SKILLS | path join "community")

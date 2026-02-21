@@ -1,5 +1,4 @@
-#!/usr/bin/env nu
-# description: Parse markdown with frontmatter and sections
+# Parse markdown with frontmatter and sections
 #
 # Returns a record:
 #   meta:     frontmatter as record (or {} if none)
@@ -7,11 +6,12 @@
 #   sections: record keyed by header text → section content
 #
 # Usage:
-#   nu lib/md.nu /path/to/file.md
-#   nu lib/md.nu /path/to/file.md | get meta.mode
-#   nu lib/md.nu /path/to/file.md | get sections.Rules
+#   use md
+#   let doc = (md parse $path)
+#   $doc.meta.mode
+#   $doc.sections.Rules
 
-def main [path: string] {
+export def parse [path: string] {
     let raw = (open $path --raw)
 
     # Parse frontmatter
@@ -55,5 +55,5 @@ def main [path: string] {
         {}
     }
 
-    { meta: $meta, content: $content, sections: $sections } | to nuon
+    { meta: $meta, content: $content, sections: $sections }
 }

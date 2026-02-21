@@ -2,11 +2,8 @@
 # description: Run agent from template or list templates
 
 const SKILL_DIR = (path self | path dirname | path dirname)
-const MD_PARSER = (path self | path dirname | path dirname | path dirname | path dirname | path join "zenix/lib/md.nu")
 
-def parse-md [path: string] {
-    nu $MD_PARSER $path | from nuon
-}
+use md.nu
 
 def main [
     name?: string             # template name (omit to list all)
@@ -22,13 +19,14 @@ def main [
             print "No agent templates found."
             return
         }
-        $agents | each {|f|
-            let parsed = (parse-md $f)
+        let results = ($agents | each {|f|
+            let parsed = (md parse $f)
             let tpl_name = ($f | path basename | str replace ".md" "")
             let skill = ($f | path dirname | path dirname | path basename)
             let desc = ($parsed.meta | get -o description | default "(no description)")
             { name: $tpl_name, skill: $skill, description: $desc }
-        } | table
+        })
+        print ($results | table)
         return
     }
 
@@ -46,7 +44,7 @@ def main [
     }
 
     # Parse template
-    let parsed = (parse-md $template_file)
+    let parsed = (md parse $template_file)
     let meta = $parsed.meta
 
     # Resolve: CLI flags override template frontmatter
