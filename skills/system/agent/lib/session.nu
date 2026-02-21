@@ -9,7 +9,6 @@
 # Columns: display_id, session_id, framework, project
 
 const SKILL_DIR = (path self | path dirname | path dirname)
-const CONFIG_FILE = (path self | path dirname | path dirname | path join "config/provider.yaml")
 
 def index-file [] {
     $SKILL_DIR | path join "data/sessions.tsv"
@@ -49,7 +48,7 @@ def "main lookup" [display_id: string] {
         let prefix = ($display_id | split row "-" | first)
 
         # Reverse-lookup framework from prefix
-        let config = (open $CONFIG_FILE)
+        let config = (open ($SKILL_DIR | path join "config/provider.yaml"))
         let framework = ($config.frameworks
             | reject default
             | transpose name fw

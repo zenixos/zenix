@@ -2,10 +2,9 @@
 # description: Interactive session picker
 
 const SKILL_DIR = (path self | path dirname | path dirname)
-const CONFIG_FILE = (path self | path dirname | path dirname | path join "config/provider.yaml")
 
 def main [] {
-    let config = (open $CONFIG_FILE)
+    let config = (open ($SKILL_DIR | path join "config/provider.yaml"))
     let memory_base = ($env | get -o ZENIX_DATA | default ($env.HOME | path join ".zenix/data")) | path join "memory/sessions"
 
     # Gather running zmx sessions

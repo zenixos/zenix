@@ -2,10 +2,9 @@
 # description: Start or resume agent session
 
 const SKILL_DIR = (path self | path dirname | path dirname)
-const CONFIG_FILE = (path self | path dirname | path dirname | path join "config/provider.yaml")
 
 def load-config [] {
-    let config = (open $CONFIG_FILE)
+    let config = (open ($SKILL_DIR | path join "config/provider.yaml"))
     let fw_name = ($config.frameworks.default)
     let fw = ($config.frameworks | get $fw_name)
     {

@@ -2,7 +2,6 @@
 # description: Resume an existing session
 
 const SKILL_DIR = (path self | path dirname | path dirname)
-const SESSION_LIB = (path self | path dirname | path dirname | path join "lib/session.nu")
 
 def main [
     id: string                # display_id (e.g. cc-5786e756)
@@ -19,7 +18,7 @@ def main [
     }
 
     # Resolve display_id → session info
-    let session = (nu $SESSION_LIB lookup $id | from nuon)
+    let session = (nu ($SKILL_DIR | path join "lib/session.nu") lookup $id | from nuon)
     let project_dir = $session.project
 
     # cd to project dir if it exists

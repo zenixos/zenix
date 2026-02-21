@@ -3,7 +3,7 @@
 
 const SKILL_DIR = (path self | path dirname | path dirname)
 
-use md.nu
+use ~/zenix-lib/md.nu
 
 def main [
     name?: string             # template name (omit to list all)

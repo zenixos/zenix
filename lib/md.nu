@@ -6,10 +6,8 @@
 #   sections: record keyed by header text → section content
 #
 # Usage:
-#   use md
+#   use ~/zenix-lib/md.nu
 #   let doc = (md parse $path)
-#   $doc.meta.mode
-#   $doc.sections.Rules
 
 export def parse [path: string] {
     let raw = (open $path --raw)
