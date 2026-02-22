@@ -3,19 +3,13 @@
 
 # Sync skill modules and imports
 export def main [] {
-    let skills = (discover-skills)
-    let nu_skills = ($skills | where has_nu)
+    let nu_skills = (discover-skills | where has_nu)
 
-    # Generate
-    for skill in $nu_skills {
-        gen-mod $skill.dir $skill.name
-    }
+    $nu_skills | each {|s| gen-mod $s.dir $s.name }
     gen-env ($nu_skills | get name)
 
-    # Verify: map each skill → report, then render
     let scope = (load-scope)
-    let report = ($nu_skills | each {|skill| verify-skill $skill $scope })
-    $report | each {|r| render-skill $r }
+    $nu_skills | each {|s| verify-skill $s $scope } | each {|r| render-skill $r }
     null
 }
 
