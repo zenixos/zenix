@@ -17,12 +17,12 @@ export def show [skill_name: string, skill_dir: string] {
                 | first | default ""
                 | str replace "# description:" "" | str trim)
             let padded = ($name | fill -w 14 -a l)
-            $"  ($cyan)($skill_name) ($padded)($nc) ($dim)($desc)($nc)"
+            $"  ($cyan)($skill_name) ($padded)($nc) ($desc)"
         }
     )
 
     let desc = (get-desc $skill_dir $skill_name)
-    print $"($green)($skill_name)($nc) - ($desc)\n"
+    print $"($green)($skill_name)($nc) ($desc)\n"
     print "Subcommands:"
     $cmds | each {|l| print $l }
     null

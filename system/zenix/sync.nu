@@ -6,20 +6,21 @@ export def main [] {
     let skills = (discover-skills)
     let nu_skills = ($skills | where has_nu)
 
+    # Generate
     for skill in $nu_skills {
         gen-mod $skill.dir $skill.name
     }
-
     gen-env ($nu_skills | get name)
 
-    # Verify and report per skill
-    let all_cmds = (load-scope)
-    for skill in $nu_skills {
-        report-skill $skill $all_cmds
-    }
+    # Verify: map each skill → report, then render
+    let scope = (load-scope)
+    let report = ($nu_skills | each {|skill| verify-skill $skill $scope })
+    $report | each {|r| render-skill $r }
+    null
 }
 
-# Discover all skills with SKILL.md
+# ── Discovery ──
+
 def discover-skills [] {
     glob $"($env.ZENIX_ROOT)/*/*/SKILL.md"
     | each {|md|
@@ -31,14 +32,12 @@ def discover-skills [] {
     | sort-by name
 }
 
-# List .nu command files in a skill dir (excludes mod.nu)
 def list-commands [skill_dir: string] {
     glob $"($skill_dir)/*.nu"
     | where {|f| ($f | path basename) != "mod.nu" }
     | sort
 }
 
-# Read skill description from SKILL.md frontmatter
 def get-skill-desc [skill_dir: string] {
     let md = ($skill_dir | path join "SKILL.md")
     if ($md | path exists) {
@@ -51,7 +50,8 @@ def get-skill-desc [skill_dir: string] {
     ""
 }
 
-# Generate mod.nu for a skill
+# ── Generation ──
+
 def gen-mod [skill_dir: string, skill_name: string] {
     let commands = (list-commands $skill_dir)
     if ($commands | is-empty) { return }
@@ -72,7 +72,6 @@ def gen-mod [skill_dir: string, skill_name: string] {
     | save -f ($skill_dir | path join "mod.nu")
 }
 
-# Update env.nu: replace trailing use block
 def gen-env [skill_names: list<string>] {
     let env_file = ($env.ZENIX_ROOT | path join "env.nu")
     let lines = (open $env_file --raw | lines)
@@ -84,50 +83,56 @@ def gen-env [skill_names: list<string>] {
     | save -f $env_file
 }
 
-# Load all custom commands from scope in one nu process
+# ── Verification (pure: no side effects) ──
+
 def load-scope [] {
     let env_cfg = ($env.ZENIX_ROOT | path join "env.nu")
     try {
         nu --env-config $env_cfg -c "scope commands | where type == 'custom' | select name description | to json" | from json
     } catch {
-        print $"  (ansi red)x(ansi reset) env.nu failed to load"
         []
     }
 }
 
-# Report skill status with per-command checks
-def report-skill [skill: record, all_cmds: list] {
+# Map: skill → { name, status, commands: [{ name, status, msg }] }
+def verify-skill [skill: record, scope: list] {
+    let commands = (list-commands $skill.dir
+        | each {|cmd| check-command $cmd $skill.name $scope }
+    )
+    let status = if ($commands | all {|c| $c.status == "ok" }) { "ok" } else { "warn" }
+    { name: $skill.name, status: $status, commands: $commands }
+}
+
+# Map: command file → { name, status, msg }
+def check-command [cmd_path: string, skill_name: string, scope: list] {
+    let name = ($cmd_path | path basename | str replace ".nu" "")
+    let found = ($scope | where name == $"($skill_name) ($name)")
+    let exported = ($found | is-not-empty)
+    let documented = $exported and (($found | first | get description) | is-not-empty)
+
+    {
+        name: $name
+        status: (if $documented { "ok" } else if $exported { "warn" } else { "error" })
+        msg: (if $documented { "" } else if $exported { "missing doc comment" } else { "not exported" })
+    }
+}
+
+# ── Rendering (side effects: print only) ──
+
+def render-skill [report: record] {
     let green = (ansi green)
     let red = (ansi red)
     let yellow = (ansi yellow)
-    let dim = (ansi grey)
-    let nc = (ansi reset)
+    let reset = (ansi reset)
 
-    let commands = (list-commands $skill.dir)
-    let statuses = ($commands | each {|cmd|
-        let name = ($cmd | path basename | str replace ".nu" "")
-        let full_name = $"($skill.name) ($name)"
-        let match = ($all_cmds | where name == $full_name)
-        if ($match | is-empty) {
-            { name: $name, icon: $"($red)x($nc)", msg: "not exported" }
-        } else if (($match | first | get description) | is-empty) {
-            { name: $name, icon: $"($yellow)?($nc)", msg: "missing doc comment" }
-        } else {
-            { name: $name, icon: $"($green)✓($nc)", msg: "" }
-        }
-    })
+    let icon = if $report.status == "ok" { $"($green)✓($reset)" } else { $"($yellow)!($reset)" }
+    let lines = ($report.commands | each {|c| match $c.status {
+        "ok" => $"    ($green)✓($reset) ($c.name)"
+        "error" => $"    ($red)x ($c.name) — ($c.msg)($reset)"
+        _ => $"    ($yellow)? ($c.name) — ($c.msg)($reset)"
+    }})
 
-    let all_ok = ($statuses | all {|s| $s.msg == "" })
-    let skill_icon = if $all_ok { $"($green)✓($nc)" } else { $"($yellow)!($nc)" }
-
-    print $"  ($skill_icon) ($skill.name)"
-    for s in $statuses {
-        if $s.msg == "" {
-            print $"    ($green)✓($nc) ($s.name)"
-        } else if ($s.msg == "not exported") {
-            print $"    ($red)x ($s.name) — ($s.msg)($nc)"
-        } else {
-            print $"    ($yellow)? ($s.name) — ($s.msg)($nc)"
-        }
-    }
+    print $"  ($icon) ($report.name)"
+    $lines | each {|l| print $l }
+    null
 }
