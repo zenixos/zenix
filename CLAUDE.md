@@ -1,0 +1,45 @@
+## Nushell Style Guide
+
+### match vs if/else
+
+- **match** for dispatching on values: `"ok"`, `"run"`, `[$yaml $has_zmx]`
+- **if/else** for type checking, guards with early return, boolean conditions that read like English
+- Don't convert everything to match — use whichever is clearer
+
+### Function extraction
+
+- Extract when: reused, has side effects worth naming, or genuinely complex
+- Don't extract: one-liners called once, wrappers that just add indirection
+- Don't extract just to make `main` shorter — if it scatters a linear flow, it's worse
+
+### Records
+
+- Precompute logic into `let` bindings above the record
+- Record itself should be a boring data snapshot — no inline logic
+- Flatten into one line when it fits (~80-100 chars)
+- Group into 2-3 lines when too many fields (5+)
+
+### Pipelines
+
+- `$x | default $fallback` over `if $x != null { $x } else { $fallback }`
+- `| match $x { null => $in, _ => ($in | insert ...) }` to avoid `mut` + conditional assignment
+- But don't force pipeline style when if/else with early return is clearer
+
+### Gotchas
+
+- `let [a b] = ...` destructuring does NOT work in nushell — use an intermediate result record instead
+- `{}` in a match arm is a closure (returns nothing), not an empty record — use `({})` for empty records
+
+### main structure
+
+- `main` handles: validation, guards, early exits, and dispatch
+- Functions handle: data loading, side effects, rendering, complex logic
+- Pattern: validate → dispatch → execute
+- Don't mix validation into launch/worker functions — they just do their job
+
+### General
+
+- No `mut` — use pipelines, match, or precomputed lets
+- No `for` loops — use `each`, `reduce`, `where`
+- FP is a tool, not a religion — always ask "is this actually clearer?"
+- Functions must be defined before use (nushell resolves top-down), so `main` goes last

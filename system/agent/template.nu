@@ -48,29 +48,28 @@ export def main [
     let meta = $parsed.meta
 
     # Resolve: CLI flags override template frontmatter
-    let resolved_mode = if $mode != null { $mode } else { $meta | get -o mode }
-    let resolved_model = if $model != null { $model } else { $meta | get -o model }
-    let resolved_framework = if $framework != null { $framework } else { $meta | get -o framework }
+    let resolved_mode = $mode | default ($meta | get -o mode)
+    let resolved_model = $model | default ($meta | get -o model)
+    let resolved_framework = $framework | default ($meta | get -o framework)
 
     # Build system prompt: template body + resolved skills
-    mut system_prompt = $parsed.content
     let skills_spec = ($meta | get -o skills | default "all")
 
-    let skills_content = if $skills_spec == "none" {
-        ""
-    } else if $skills_spec == "all" {
-        try { zenix list | to text } catch { "" }
-    } else {
-        let filters = if ($skills_spec | describe | str starts-with "list") {
-            $skills_spec
-        } else {
-            $skills_spec | split row "," | str trim
+    let skills_content = match $skills_spec {
+        "none" => ""
+        "all" => (try { zenix list | to text } catch { "" })
+        _ => {
+            let filters = match ($skills_spec | describe | str starts-with "list") {
+                true => $skills_spec
+                _ => ($skills_spec | split row "," | str trim)
+            }
+            try { zenix list ...$filters | to text } catch { "" }
         }
-        try { zenix list ...$filters | to text } catch { "" }
     }
 
-    if $skills_content != "" {
-        $system_prompt = $"($system_prompt)\n\n# Skills\n\n($skills_content)"
+    let system_prompt = match $skills_content {
+        "" => $parsed.content
+        _ => $"($parsed.content)\n\n# Skills\n\n($skills_content)"
     }
 
     start $prompt --mode $resolved_mode --model $resolved_model --framework $resolved_framework --system-prompt $system_prompt

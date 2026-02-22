@@ -16,7 +16,6 @@ export def main [
 
     let ctx = (config load --framework $framework)
 
-    # Session setup
     let session_id = (uuidgen | str trim | str downcase)
     let display_id = $"($ctx.prefix)-($session_id | str substring 0..7)"
     let workspace = ($env.HOME | path join $".workspace/($display_id)")
@@ -24,7 +23,6 @@ export def main [
     mkdir $workspace
     session add $display_id $session_id $ctx.fw_name $project
 
-    # Build vals directly
     let context = ([
         "# Session Info"
         $"display_id: ($display_id)"
@@ -33,13 +31,11 @@ export def main [
         $"project: ($project)"
     ] | str join "\n")
 
-    mut vals = {
-        session_id: $session_id
-        add_dir: ($env.HOME | path join ".workspace")
-        system_prompt: (if $system_prompt != null { $"($context)\n\n($system_prompt)" } else { $context })
-        prompt: $prompt
-    }
-    if $model != null { $vals = ($vals | insert model (config resolve-model $ctx $model)) }
+    let add_dir = ($env.HOME | path join ".workspace")
+    let sys_prompt = match $system_prompt { null => $context, _ => $"($context)\n\n($system_prompt)" }
+
+    let vals = ({ session_id: $session_id, add_dir: $add_dir, system_prompt: $sys_prompt, prompt: $prompt }
+        | match $model { null => $in, _ => ($in | insert model (config resolve-model $ctx $model)) })
 
     let args = (config build-args $ctx $vals --mode $mode)
     exec zmx attach $display_id $ctx.command ...$args

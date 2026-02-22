@@ -3,9 +3,10 @@
 
 use ./config.nu
 
-export def main [messages: list, --model: string] {
+export def main [--model: string]: list -> string {
+    let messages = $in
     let ctx = (config load)
-    let model_id = if $model != null { $model } else { config resolve-model $ctx $ctx.default_model }
+    let model_id = $model | default (config resolve-model $ctx $ctx.default_model)
     let provider_name = ($ctx.models | get $ctx.default_model | get provider)
     let provider = ($ctx.config.providers | get $provider_name)
     let url = $provider.endpoint
@@ -14,21 +15,18 @@ export def main [messages: list, --model: string] {
     let oauth = ($env | get -o $provider.oauth_key_env | default "")
     let api_key = ($env | get -o $provider.api_key_env | default "")
 
-    mut headers = {
+    let base_headers = {
         "anthropic-version": "2023-06-01"
         "content-type": "application/json"
     }
 
-    if $oauth != "" {
-        $headers = ($headers
-            | insert "Authorization" $"Bearer ($oauth)"
-            | insert "anthropic-beta" "oauth-2025-04-20"
-        )
-    } else if $api_key != "" {
-        $headers = ($headers | insert "x-api-key" $api_key)
-    } else {
-        error make { msg: $"No API token. Set ($provider.oauth_key_env) or ($provider.api_key_env)" }
+    let auth_headers = match [$oauth $api_key] {
+        [$o _] if $o != "" => { "Authorization": $"Bearer ($o)", "anthropic-beta": "oauth-2025-04-20" }
+        [_ $k] if $k != "" => { "x-api-key": $k }
+        _ => (error make { msg: $"No API token. Set ($provider.oauth_key_env) or ($provider.api_key_env)" })
     }
+
+    let headers = ($base_headers | merge $auth_headers)
 
     let body = {
         model: $model_id

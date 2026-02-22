@@ -6,6 +6,31 @@ use ./lib/session.nu
 use ./lib/claude-api.nu
 use ./lib/yaml-session.nu
 
+# Try reattach to running zmx session, fall back to normal launch
+def try-reattach [s: record, id: string, prompt?: string, mode?: string] {
+    let running = try { zmx list --short | lines } catch { [] }
+    match ($id in $running) {
+        true => (exec zmx attach $id)
+        _ => (normal-launch $s $id $prompt $mode)
+    }
+}
+
+# Resume via YAML conversation + direct API call
+def yaml-launch [s: record, prompt: string] {
+    yaml-session load $s.session_id $s.framework
+    | append { role: "user", content: $prompt }
+    | claude-api
+}
+
+# Resume via CLI with zmx
+def normal-launch [s: record, id: string, prompt?: string, mode?: string] {
+    let ctx = (config load --framework $s.framework)
+    let vals = ({ resume: $s.session_id }
+        | match $prompt { null => $in, _ => ($in | insert prompt $prompt) })
+    let args = (config build-args $ctx $vals --mode $mode)
+    exec zmx attach $id $ctx.command ...$args
+}
+
 # Resume an existing session
 export def main [
     id: string                # display_id (e.g. cc-5786e756)
@@ -13,36 +38,17 @@ export def main [
     --yaml(-y)                # resume via YAML + direct API
     --mode(-m): string        # mode override
 ] {
-    # Fast path: reattach to running zmx session
-    if not $yaml and $mode == null and (which zmx | is-not-empty) {
-        let running = try { zmx list --short | lines } catch { [] }
-        if ($id in $running) {
-            exec zmx attach $id
-        }
-    }
-
     let s = (session lookup $id)
+    if $s.project != "" and ($s.project | path exists) { cd $s.project }
 
-    if $s.project != "" and ($s.project | path exists) {
-        cd $s.project
+    if $yaml and $prompt == null {
+        print -e "Usage: agent resume <id> --yaml \"prompt\""
+        exit 1
     }
 
-    if $yaml {
-        if $prompt == null {
-            print -e "Usage: agent resume <id> --yaml \"prompt\""
-            exit 1
-        }
-        let messages = (yaml-session load $s.session_id $s.framework
-            | append { role: "user", content: $prompt })
-        claude-api $messages
-        return
+    match [$yaml (which zmx | is-not-empty)] {
+        [true _] => (yaml-launch $s $prompt)
+        [false true] if $mode == null => (try-reattach $s $id $prompt $mode)
+        _ => (normal-launch $s $id $prompt $mode)
     }
-
-    let ctx = (config load --framework $s.framework)
-
-    mut vals = { resume: $s.session_id }
-    if $prompt != null { $vals = ($vals | insert prompt $prompt) }
-
-    let args = (config build-args $ctx $vals --mode $mode)
-    exec zmx attach $id $ctx.command ...$args
 }

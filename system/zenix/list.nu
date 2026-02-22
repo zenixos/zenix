@@ -9,23 +9,21 @@ export def main [...filter: string, --short] {
         glob $"($env.ZENIX_ROOT)/*/*/SKILL.md"
         | each {|f|
             let parsed = (md parse $f)
-            let desc = ($parsed.meta | get -o description | default "")
-            let category = ($parsed.meta | get -o category | default ($parsed.dir | path dirname | path basename))
             let name = ($parsed.dir | path basename)
+            let category = ($parsed.meta | get -o category | default ($parsed.dir | path dirname | path basename))
+            let desc = ($parsed.meta | get -o description | default "")
             { name: $name, category: $category, description: $desc }
         }
         | sort-by category name
     )
 
-    let filtered = if ($filter | is-not-empty) {
-        $skills | where {|s| $s.name in $filter or $s.category in $filter }
-    } else {
-        $skills
+    let filtered = match ($filter | is-not-empty) {
+        true => ($skills | where {|s| $s.name in $filter or $s.category in $filter })
+        _ => $skills
     }
 
-    if $short {
-        $filtered | get name | str join " "
-    } else {
-        $filtered
+    match $short {
+        true => ($filtered | get name | str join " ")
+        _ => $filtered
     }
 }

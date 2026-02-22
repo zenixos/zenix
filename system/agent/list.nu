@@ -7,27 +7,34 @@ use ./resume.nu
 const AGENT_DIR = (path self | path dirname)
 const INDEX_FILE = ($AGENT_DIR | path join "data/sessions.tsv")
 
+# ── Data ──
+
 def first-line [text: string] {
     $text | lines | first | str substring 0..60
 }
 
 def load-sessions [] {
-    let sessions = if ($INDEX_FILE | path exists) { open $INDEX_FILE } else { [] }
+    let sessions = match ($INDEX_FILE | path exists) {
+        true => (try { open $INDEX_FILE } catch { [] })
+        _ => []
+    }
     if ($sessions | is-empty) { return [] }
 
-    let running = if (which zmx | is-not-empty) {
-        try { zmx list --short | lines } catch { [] }
-    } else { [] }
+    let running = match (which zmx | is-not-empty) {
+        true => (try { zmx list --short | lines } catch { [] })
+        _ => []
+    }
 
     $sessions
-    | each {|s| $s | upsert status (if ($s.display_id in $running) { "run" } else { "sav" }) }
+    | each {|s| $s | upsert status (match ($s.display_id in $running) { true => "run", _ => "sav" }) }
     | where {|r| ($r.title | is-not-empty) or ($r.project | is-not-empty) }
-    | insert _tier {|r| if $r.status == "run" { 2 } else if ($r.title | is-not-empty) { 1 } else { 0 } }
+    | insert _tier {|r| match [$r.status ($r.title | is-not-empty)] { ["run" _] => 2, [_ true] => 1, _ => 0 } }
     | sort-by _tier updated --reverse
     | reject _tier
 }
 
-# Kill running sessions older than 24h
+# ── Side effects ──
+
 def kill-stale [sessions: list] {
     if (which zmx | is-empty) { return }
     let cutoff = (date now) - 24hr
@@ -40,53 +47,57 @@ def kill-stale [sessions: list] {
     }
 }
 
-# Format session as a line for fzf
+# ── Rendering ──
+
 def format-line [r: record] {
     let green = (ansi green)
     let dim = (ansi grey)
     let cyan = (ansi cyan)
     let nc = (ansi reset)
 
-    let marker = if $r.status == "run" { $"($green)[run]($nc)" } else { $"($dim)[sav]($nc)" }
-    let date = if ($r.updated | is-not-empty) { $"($dim)($r.updated)($nc)" } else { "" }
-    let title = if ($r.title | is-not-empty) { first-line $r.title } else { "" }
+    let marker = match $r.status { "run" => $"($green)[run]($nc)", _ => $"($dim)[sav]($nc)" }
+    let date = match ($r.updated | is-not-empty) { true => $"($dim)($r.updated)($nc)", _ => "" }
+    let title = match ($r.title | is-not-empty) { true => (first-line $r.title), _ => "" }
     $"($marker) ($cyan)($r.display_id)($nc) ($date) ($title)"
+}
+
+def format-table [sessions: list] {
+    $sessions | each {|r|
+        $r | update project ($r.project | path basename) | update title (first-line $r.title)
+    } | select display_id status title project updated
+}
+
+# ── Picker ──
+
+def pick-session [sessions: list] {
+    let selected = ($sessions
+        | each {|r| format-line $r }
+        | str join "\n"
+        | fzf --ansi --header="Select session" --height=~20 --reverse --no-info --prompt="Search: "
+        | str trim)
+
+    if $selected == "" { return }
+
+    let display_id = ($selected | ansi strip | str replace --regex '.*?(\w+-[0-9a-f]{8}).*' '$1')
+    resume $display_id
 }
 
 # List sessions or interactive picker
 export def main [
     --data(-d)    # output table for piping
 ] {
-    # Sync index in background
     job spawn { session sync }
 
     let sessions = (load-sessions)
-
     if ($sessions | is-empty) {
         print "No sessions found. Run: agent sync"
         return
     }
 
-    # Kill stale after merge so we know which are actually running
     kill-stale $sessions
 
-    if $data {
-        return ($sessions | each {|r|
-            $r | update project ($r.project | path basename) | update title (first-line $r.title)
-        } | select display_id status title project updated)
+    match $data {
+        true => (format-table $sessions)
+        _ => (pick-session $sessions)
     }
-
-    # Interactive picker
-    let lines = ($sessions | each {|r| format-line $r })
-
-    let selected = ($lines | str join "\n"
-        | fzf --ansi --header="Select session" --height=~20 --reverse --no-info
-              --prompt="Search: "
-        | str trim
-    )
-
-    if $selected == "" { return }
-
-    let display_id = ($selected | ansi strip | str replace --regex '.*?(\w+-[0-9a-f]{8}).*' '$1')
-    resume $display_id
 }

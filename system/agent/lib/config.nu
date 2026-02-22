@@ -6,19 +6,17 @@ const CONFIG_FILE = ($AGENT_DIR | path join "config/provider.yaml")
 # Load config, resolve framework
 export def load [--framework: string] {
     let config = (open $CONFIG_FILE)
-    let fw_name = if $framework != null { $framework } else { $config.frameworks.default }
+    let fw_name = $framework | default $config.frameworks.default
     let fw = ($config.frameworks | get $fw_name)
 
+    let default_mode = ($fw.defaults | get -o mode | default "bypass")
+    let default_model = ($fw.defaults | get -o model | default "opus")
+    let flags = ($fw | get -o flags | default {})
+
     {
-        config: $config
-        command: $fw.command
-        prefix: $fw.prefix
-        fw_name: $fw_name
-        default_mode: ($fw.defaults | get -o mode | default "bypass")
-        default_model: ($fw.defaults | get -o model | default "opus")
-        modes: $fw.modes
-        models: $config.models
-        flags: ($fw | get -o flags | default {})
+        config: $config, command: $fw.command, prefix: $fw.prefix
+        fw_name: $fw_name, default_mode: $default_mode, default_model: $default_model
+        modes: $fw.modes, models: $config.models, flags: $flags
     }
 }
 
@@ -29,34 +27,25 @@ export def resolve-model [ctx: record, alias: string] {
 
 # Expand "{placeholder}" in a flag template with the actual value
 def expand-flag [template: string, val: string] {
-    let tokens = ($template | split row " ")
-    mut result = []
-    for token in $tokens {
-        if ($token | str starts-with "{") {
-            $result = ($result | append $val)
-        } else {
-            $result = ($result | append $token)
-        }
+    $template | split row " " | each {|token|
+        match ($token | str starts-with "{") { true => $val, _ => $token }
     }
-    $result
 }
 
 # Build CLI args from a vals record
 # Keys match flag template keys in provider.yaml
 export def build-args [ctx: record, vals: record, --mode: string] {
-    let resolved_mode = if $mode != null { $mode } else { $ctx.default_mode }
+    let resolved_mode = $mode | default $ctx.default_mode
     let mode_flags = ($ctx.modes | get $resolved_mode | split row " ")
 
-    $vals | columns
-    | reduce -f $mode_flags {|key, acc|
+    let extra = ($vals | columns | each {|key|
         let val = ($vals | get $key)
         let template = ($ctx.flags | get -o $key | default "")
-        if $template != "" {
-            $acc | append (expand-flag $template $val)
-        } else if $key == "prompt" {
-            $acc | append [$val]
-        } else {
-            $acc
+        match [$template $key] {
+            [$t _] if $t != "" => (expand-flag $t $val)
+            [_ "prompt"] => [$val]
+            _ => []
         }
-    }
+    } | flatten)
+    $mode_flags | append $extra
 }
