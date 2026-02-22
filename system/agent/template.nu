@@ -4,6 +4,7 @@
 use ~/zenix/lib/md.nu
 use ./start.nu
 
+# Run agent from template or list templates
 export def main [
     name?: string             # template name (omit to list all)
     prompt?: string           # prompt to send

@@ -53,6 +53,7 @@ def format-line [r: record] {
     $"($marker) ($cyan)($r.display_id)($nc) ($date) ($title)"
 }
 
+# List sessions or interactive picker
 export def main [
     --data(-d)    # output table for piping
 ] {

@@ -6,6 +6,7 @@ use ./lib/session.nu
 use ./lib/claude-api.nu
 use ./lib/yaml-session.nu
 
+# Resume an existing session
 export def main [
     id: string                # display_id (e.g. cc-5786e756)
     prompt?: string           # prompt to send

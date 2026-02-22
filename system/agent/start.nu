@@ -4,6 +4,7 @@
 use ./lib/config.nu
 use ./lib/session.nu
 
+# Start or resume agent session
 export def main [
     prompt?: string           # prompt to send (omit for interactive)
     --mode(-m): string        # mode preset (bypass, auto, once, readonly)

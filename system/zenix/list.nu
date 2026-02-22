@@ -3,6 +3,7 @@
 
 use ~/zenix/lib/md.nu
 
+# List available skills
 export def main [...filter: string, --short] {
     let skills = (
         glob $"($env.ZENIX_ROOT)/*/*/SKILL.md"
