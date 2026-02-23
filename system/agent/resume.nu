@@ -1,8 +1,8 @@
 #!/usr/bin/env nu
 # description: Resume an existing session
 
-use ./lib/config.nu
-use ./lib/session.nu
+use ./lib/agent-config.nu
+use ./lib/agent-session.nu
 use ./lib/claude-api.nu
 use ./lib/yaml-session.nu
 
@@ -24,10 +24,10 @@ def yaml-launch [s: record, prompt: string] {
 
 # Resume via CLI with zmx
 def normal-launch [s: record, id: string, prompt?: string, mode?: string] {
-    let ctx = (config load --framework $s.framework)
+    let ctx = (agent-config load --framework $s.framework)
     let vals = ({ resume: $s.session_id }
         | match $prompt { null => $in, _ => ($in | insert prompt $prompt) })
-    let args = (config build-args $ctx $vals --mode $mode)
+    let args = (agent-config build-args $ctx $vals --mode $mode)
     exec zmx attach $id $ctx.command ...$args
 }
 

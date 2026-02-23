@@ -1,7 +1,8 @@
 #!/usr/bin/env zsh
-# PreToolUse hook: Block operations for workspace safety
-# 1. ALL jj/git commands (use `work` instead)
-# 2. Edit/Write outside workspace directories
+# hook: PreToolUse
+# scope: claude-code
+# matcher: Edit|Write|Bash
+# description: Block edits outside workspace, dangerous commands
 set -eo pipefail
 
 ZENIX_ROOT="${ZENIX_ROOT:-$HOME/.zenix}"

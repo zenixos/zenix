@@ -2,6 +2,7 @@
 # description: Route to skills (default command)
 
 use ./list.nu
+use ~/zenix/system/hook/lib/skill-hooks.nu
 
 # Search dirs for skill resolution
 const SEARCH_DIRS = ["system" "core" "skills"]
@@ -31,11 +32,15 @@ export def --wrapped main [...args] {
         exit 1
     }
 
+    # SkillStart hooks
+    skill-hooks "SkillStart" $skill
+
     # Try <cmd>.nu subcommand first
     if $cmd != "" and (not ($cmd | str starts-with "-")) {
         let script = ($skill_dir | path join $"($cmd).nu")
         if ($script | path exists) {
             nu $script ...$cmd_rest
+            skill-hooks "SkillEnd" $skill
             return
         }
     }
@@ -44,6 +49,7 @@ export def --wrapped main [...args] {
     let default_script = ($skill_dir | path join "start.nu")
     if ($default_script | path exists) {
         nu $default_script ...$rest
+        skill-hooks "SkillEnd" $skill
         return
     }
 

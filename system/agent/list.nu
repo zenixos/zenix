@@ -1,7 +1,7 @@
 #!/usr/bin/env nu
 # description: List sessions or interactive picker
 
-use ./lib/session.nu
+use ./lib/agent-session.nu
 use ./resume.nu
 
 const AGENT_DIR = (path self | path dirname)

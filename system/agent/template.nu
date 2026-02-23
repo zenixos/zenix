@@ -2,6 +2,7 @@
 # description: Run agent from template or list templates
 
 use ~/zenix/lib/md.nu
+use ~/zenix/lib/frontmatter.nu
 use ./start.nu
 
 # List all available agent templates
@@ -16,16 +17,14 @@ def list-templates [] {
     }
 }
 
-# Resolve skills content from template spec
-def resolve-skills [spec: string] {
+# Resolve skills content from template meta
+def resolve-skills [meta: record] {
+    let spec = ($meta | get -o skills | default "all")
     match $spec {
         "none" => ""
         "all" => (try { zenix list | to text } catch { "" })
         _ => {
-            let filters = match ($spec | describe | str starts-with "list") {
-                true => $spec
-                _ => ($spec | split row "," | str trim)
-            }
+            let filters = (frontmatter get-list $meta "skills")
             try { zenix list ...$filters | to text } catch { "" }
         }
     }
@@ -64,7 +63,7 @@ export def main [
     let resolved_model = $model | default ($meta | get -o model)
     let resolved_framework = $framework | default ($meta | get -o framework)
 
-    let skills_content = (resolve-skills ($meta | get -o skills | default "all"))
+    let skills_content = (resolve-skills $meta)
     let system_prompt = match $skills_content {
         "" => $parsed.content
         _ => $"($parsed.content)\n\n# Skills\n\n($skills_content)"

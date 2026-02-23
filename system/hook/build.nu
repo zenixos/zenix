@@ -1,15 +1,15 @@
 #!/usr/bin/env nu
 # description: Build hooks into settings.json
 
-use ./lib/collect.nu
+use ./lib/hook-collect.nu
 
 # Transform a hook entry into settings.json format
 def to-settings-entry [h: record] {
     let script_path = ($h.hooks_dir | path join $h.script)
     let cmd = { type: "command", command: $script_path }
-        | if ($h | get -o timeout) != null { insert timeout ($h.timeout) } else { $in }
+        | if $h.timeout != null { $in | insert timeout $h.timeout } else { $in }
     { hooks: [$cmd] }
-        | if ($h | get -o matcher) != null { insert matcher ($h.matcher) } else { $in }
+        | if ($h.matcher | is-not-empty) { $in | insert matcher $h.matcher } else { $in }
 }
 
 # Read preserved fields from existing settings.json
@@ -38,16 +38,7 @@ export def main [
         return
     }
 
-    let all_hooks = (collect)
-
-    # Validate: all hooks must have scope
-    let missing = ($all_hooks | where {|h| ($h | get -o scope) == null })
-    if ($missing | is-not-empty) {
-        $missing | each {|h| print -e $"ERROR: [($h.skill_path)] hook '($h.event)' missing scope field" }
-        error make { msg: $"Found ($missing | length) hooks without scope field" }
-    }
-
-    let scoped = ($all_hooks | where scope == $target_scope)
+    let scoped = (hook-collect --scope $target_scope)
 
     if $validate {
         print $"Validation passed: ($scoped | length) hooks for scope '($target_scope)'"

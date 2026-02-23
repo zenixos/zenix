@@ -1,6 +1,8 @@
 #!/usr/bin/env zsh
-# PostToolUse: Sync jj workspace after file edits
-# Triggers jj to snapshot working copy changes
+# hook: PostToolUse
+# scope: claude-code
+# matcher: Edit|Write
+# description: Sync jj workspace after file edits
 set -eo pipefail
 
 FILE_PATH=$(cat | jq -r '.tool_input.file_path // empty')
