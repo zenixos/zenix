@@ -100,10 +100,16 @@ def render-results [reports: list] {
     use ~/zenix/lib/style.nu
 
     let data = ($reports | each {|r|
-        let items = ($r.commands | each {|c| { name: $c.name, status: $c.status, msg: ($c | get -o msg | default "") } })
-        { name: $r.name, status: $r.status, items: $items }
-    })
-    style status-list $data
+        $r.commands | each {|c|
+            let desc = match $c.status {
+                "ok" => (style ok "ok")
+                "error" => (style err "not exported")
+                _ => (style warn ($c | get -o msg | default "warning"))
+            }
+            { category: $r.name, name: $c.name, description: $desc }
+        }
+    } | flatten)
+    style catalog $data
 }
 
 # Sync skill modules and imports

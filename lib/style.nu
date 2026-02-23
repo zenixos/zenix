@@ -12,57 +12,39 @@ export def colors [] {
 
 # ── Text formatters ──
 
-export def ok [text: string] { $"(ansi green)✓(ansi reset) ($text)" }
-export def warn [text: string] { $"(ansi yellow)!(ansi reset) (ansi yellow)($text)(ansi reset)" }
-export def err [text: string] { $"(ansi red)x(ansi reset) (ansi red)($text)(ansi reset)" }
+export def ok [text: string] { $"(ansi green)($text)(ansi reset)" }
+export def warn [text: string] { $"(ansi yellow)($text)(ansi reset)" }
+export def err [text: string] { $"(ansi red)($text)(ansi reset)" }
 export def header [text: string] { $"(ansi blue)[($text)](ansi reset)" }
 export def dim [text: string] { $"(ansi grey)($text)(ansi reset)" }
 export def highlight [text: string] { $"(ansi cyan)($text)(ansi reset)" }
-export def label [text: string] { $"(ansi green)($text)(ansi reset)" }
 export def accent [text: string] { $"(ansi magenta)($text)(ansi reset)" }
 
-# ── Renderers ──
+# ── Renderer ──
 
-# Status list with ✓/!/x icons and optional children
-# Input: [{ name, status: "ok"|"warn"|"error", items?: [{ name, status, msg? }] }]
-export def status-list [data: list] {
-    $data | each {|r|
-        let icon = match $r.status { "ok" => (ok $r.name), _ => (warn $r.name) }
-        print $"  ($icon)"
-        if ($r | get -o items) != null {
-            $r.items | each {|c|
-                let msg = ($c | get -o msg | default "")
-                let detail = if ($msg | is-empty) { $c.name } else { [$c.name "—" $msg] | str join " " }
-                let line = match $c.status {
-                    "ok" => $"    (ok $c.name)"
-                    "error" => $"    (err $detail)"
-                    _ => $"    (warn $detail)"
-                }
-                print $line
-            }
-        }
-    }
-    null
-}
+# Unified catalog: [category] header, then rows of name (tags)  description
+# Input: [{ category, name, tags?, description? }]
+export def catalog [data: list] {
+    let max_left = ($data | each {|r|
+        let tags = ($r | get -o tags | default "")
+        let left = if ($tags | is-empty) { $r.name } else { $"($r.name) ($tags)" }
+        $left | ansi strip | str length
+    } | math max)
+    let pad = ($max_left + 4)
 
-# Padded command + description list
-# Input: [{ name, description }], prefix shown before each name
-export def command-list [data: list, prefix: string, --pad: int = 14] {
-    $data | each {|r|
-        let padded = ($r.name | fill -w $pad -a l)
-        let cmd = (highlight $"($prefix) ($padded)")
-        print $"  ($cmd) ($r.description)"
-    }
-    null
-}
-
-# Grouped list with section headers
-# Input: list of records, group_by field, render closure per item
-export def grouped-list [data: list, field: string, render: closure] {
-    let groups = ($data | group-by { get $field } | transpose key entries)
-    $groups | each {|g|
+    $data | group-by { get category } | transpose key entries
+    | each {|g|
         print $"\n(header $g.key)"
-        $g.entries | each {|item| do $render $item }
+        $g.entries | each {|r|
+            let tags = ($r | get -o tags | default "")
+            let left = if ($tags | is-empty) { $r.name } else { $"($r.name) ($tags)" }
+            let left_plain_len = ($left | ansi strip | str length)
+            let raw_gap = ($pad - $left_plain_len)
+            let gap = if $raw_gap < 2 { 2 } else { $raw_gap }
+            let spaces = ("" | fill -w $gap -c " ")
+            let desc = ($r | get -o description | default "")
+            print $"  ($left)($spaces)($desc)"
+        }
     }
     null
 }

@@ -13,14 +13,14 @@ export def show [skill_name: string, skill_dir: string] {
                 | where {|l| $l | str starts-with "# description:" }
                 | first | default ""
                 | str replace "# description:" "" | str trim)
-            { name: $name, description: $desc }
+            { category: "commands", name: $"($skill_name) ($name)", description: $desc }
         }
     )
 
     let desc = (get-desc $skill_dir $skill_name)
-    print $"(style label $skill_name) ($desc)\n"
-    print "Subcommands:"
-    style command-list $cmds $skill_name
+    print (style header $skill_name)
+    print $desc
+    style catalog $cmds
 }
 
 # Read description from SKILL.md frontmatter

@@ -3,19 +3,23 @@
 
 use ./lib/collect.nu
 
-# Render hooks grouped by event with colors
+# Transform hooks into catalog format
 def render-table [hooks: list] {
     use ~/zenix/lib/style.nu
 
-    style grouped-list $hooks "event" {|h|
+    let data = ($hooks | each {|h|
         let skill = ($h.skill_dir | path basename)
-        let info = $"  (style label $skill)(style dim "/")($h.script)"
-        let matcher = match ($h | get -o matcher) { null => "", $m => $" (style accent $"\(($m)\)")" }
-        let c = (style colors)
-        let timeout = match ($h | get -o timeout) { null => "", $t => $" ($c.yellow)[($t)s]($c.reset)" }
-        print $"($info)($matcher)($timeout)"
-        match ($h | get -o description) { null => null, $d => (print $"    ($d)") }
-    }
+        let name = $"($skill)/($h.script)"
+        let matcher = ($h | get -o matcher | default "")
+        let timeout = ($h | get -o timeout)
+        let tags_parts = ([$matcher (if $timeout != null { $"($timeout)s" } else { "" })]
+            | where {|t| $t | is-not-empty })
+        let tags_inner = ($tags_parts | str join ", ")
+        let tags = if ($tags_parts | is-empty) { "" } else { style accent $"\(($tags_inner)\)" }
+        let desc = ($h | get -o description | default "")
+        { category: $h.event, name: $name, tags: $tags, description: $desc }
+    })
+    style catalog $data
     print ""
     print (style dim "Use 'hook list --event <name>' to filter by event")
 }
