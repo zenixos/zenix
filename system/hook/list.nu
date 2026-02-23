@@ -5,27 +5,19 @@ use ./lib/collect.nu
 
 # Render hooks grouped by event with colors
 def render-table [hooks: list] {
-    let blue = (ansi blue)
-    let green = (ansi green)
-    let grey = (ansi grey)
-    let yellow = (ansi yellow)
-    let reset = (ansi reset)
+    use ~/zenix/lib/style.nu
 
-    let events = ($hooks | group-by event | transpose event entries)
-    $events | each {|g|
-        print $"\n($blue)[($g.event)]($reset)"
-        $g.entries | each {|h|
-            let skill = ($h.skill_dir | path basename)
-            let info = $"  ($green)($skill)($reset)($grey)/($reset)($h.script)"
-            let purple = (ansi magenta)
-            let matcher = match ($h | get -o matcher) { null => "", $m => $" ($purple)\(($m)\)($reset)" }
-            let timeout = match ($h | get -o timeout) { null => "", $t => $" ($yellow)[($t)s]($reset)" }
-            print $"($info)($matcher)($timeout)"
-            match ($h | get -o description) { null => null, $d => (print $"    ($d)") }
-        }
+    style grouped-list $hooks "event" {|h|
+        let skill = ($h.skill_dir | path basename)
+        let info = $"  (style label $skill)(style dim "/")($h.script)"
+        let matcher = match ($h | get -o matcher) { null => "", $m => $" (style accent $"\(($m)\)")" }
+        let c = (style colors)
+        let timeout = match ($h | get -o timeout) { null => "", $t => $" ($c.yellow)[($t)s]($c.reset)" }
+        print $"($info)($matcher)($timeout)"
+        match ($h | get -o description) { null => null, $d => (print $"    ($d)") }
     }
     print ""
-    print $"($grey)Use 'hook list --event <name>' to filter by event($reset)"
+    print (style dim "Use 'hook list --event <name>' to filter by event")
 }
 
 # List all registered hooks

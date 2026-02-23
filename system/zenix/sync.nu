@@ -96,28 +96,14 @@ def verify-skill [skill: record, scope: list] {
 
 # ── Rendering ──
 
-def render-command [c: record] {
-    let green = (ansi green)
-    let red = (ansi red)
-    let yellow = (ansi yellow)
-    let reset = (ansi reset)
+def render-results [reports: list] {
+    use ~/zenix/lib/style.nu
 
-    match $c.status {
-        "ok" => $"    ($green)✓($reset) ($c.name)"
-        "error" => $"    ($red)x ($c.name) — ($c.msg)($reset)"
-        _ => $"    ($yellow)? ($c.name) — ($c.msg)($reset)"
-    }
-}
-
-def render-skill [report: record] {
-    let green = (ansi green)
-    let yellow = (ansi yellow)
-    let reset = (ansi reset)
-
-    let icon = match $report.status { "ok" => $"($green)✓($reset)", _ => $"($yellow)!($reset)" }
-    print $"  ($icon) ($report.name)"
-    $report.commands | each {|c| print (render-command $c) }
-    null
+    let data = ($reports | each {|r|
+        let items = ($r.commands | each {|c| { name: $c.name, status: $c.status, msg: ($c | get -o msg | default "") } })
+        { name: $r.name, status: $r.status, items: $items }
+    })
+    style status-list $data
 }
 
 # Sync skill modules and imports
@@ -128,6 +114,6 @@ export def main [] {
     gen-env ($nu_skills | get name)
 
     let scope = (load-scope)
-    $nu_skills | each {|s| verify-skill $s $scope } | each {|r| render-skill $r }
-    null
+    let reports = ($nu_skills | each {|s| verify-skill $s $scope })
+    render-results $reports
 }

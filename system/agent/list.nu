@@ -50,15 +50,12 @@ def kill-stale [sessions: list] {
 # ── Rendering ──
 
 def format-line [r: record] {
-    let green = (ansi green)
-    let dim = (ansi grey)
-    let cyan = (ansi cyan)
-    let nc = (ansi reset)
+    use ~/zenix/lib/style.nu
 
-    let marker = match $r.status { "run" => $"($green)[run]($nc)", _ => $"($dim)[sav]($nc)" }
-    let date = match ($r.updated | is-not-empty) { true => $"($dim)($r.updated)($nc)", _ => "" }
+    let marker = match $r.status { "run" => (style label "[run]"), _ => (style dim "[sav]") }
+    let date = match ($r.updated | is-not-empty) { true => (style dim $r.updated), _ => "" }
     let title = match ($r.title | is-not-empty) { true => (first-line $r.title), _ => "" }
-    $"($marker) ($cyan)($r.display_id)($nc) ($date) ($title)"
+    $"($marker) (style highlight $r.display_id) ($date) ($title)"
 }
 
 def format-table [sessions: list] {

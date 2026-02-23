@@ -1,11 +1,8 @@
 # Show available subcommands for a skill
 
-export def show [skill_name: string, skill_dir: string] {
-    let green = (ansi green)
-    let cyan = (ansi cyan)
-    let dim = (ansi grey)
-    let nc = (ansi reset)
+use ./style.nu
 
+export def show [skill_name: string, skill_dir: string] {
     let cmds = (
         glob $"($skill_dir)/*.nu"
         | where {|f| ($f | path basename) not-in ["mod.nu"] }
@@ -16,16 +13,14 @@ export def show [skill_name: string, skill_dir: string] {
                 | where {|l| $l | str starts-with "# description:" }
                 | first | default ""
                 | str replace "# description:" "" | str trim)
-            let padded = ($name | fill -w 14 -a l)
-            $"  ($cyan)($skill_name) ($padded)($nc) ($desc)"
+            { name: $name, description: $desc }
         }
     )
 
     let desc = (get-desc $skill_dir $skill_name)
-    print $"($green)($skill_name)($nc) ($desc)\n"
+    print $"(style label $skill_name) ($desc)\n"
     print "Subcommands:"
-    $cmds | each {|l| print $l }
-    null
+    style command-list $cmds $skill_name
 }
 
 # Read description from SKILL.md frontmatter
