@@ -80,5 +80,5 @@ export def sync [] {
         | reverse | uniq-by display_id | sort-by display_id)
 
     $merged | to tsv | save -f $INDEX_FILE
-    print $"synced ($merged | length) sessions"
+    $merged | length
 }

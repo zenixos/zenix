@@ -67,10 +67,11 @@ def format-table [sessions: list] {
 # ── Picker ──
 
 def pick-session [sessions: list] {
+    let count = ($sessions | length)
     let selected = ($sessions
         | each {|r| format-line $r }
         | str join "\n"
-        | fzf --ansi --header="Select session" --height=~20 --reverse --no-info --prompt="Search: "
+        | fzf --ansi --nth=5.. --header=$"synced: ($count) sessions" --height=20 --reverse --no-info --prompt="search: "
         | str trim)
 
     if $selected == "" { return }
