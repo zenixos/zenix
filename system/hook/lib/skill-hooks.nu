@@ -9,11 +9,10 @@ export def main [event: string, skill: string] {
     let hooks = (hook-collect --scope zenix --event $event
         | where {|h| $skill =~ $h.matcher })
 
-    $hooks | each {|h|
+    for h in $hooks {
         let script = ($h.hooks_dir | path join $h.script)
         if ($script | path exists) {
-            try { nu $script $skill } catch {|e| print -e $"hook error: ($script) — ($e.msg)" }
+            try { ^nu $script $skill } catch {|e| print -e $"hook error: ($script) — ($e.msg)" }
         }
     }
-    null
 }
