@@ -46,3 +46,9 @@
 - `for` is OK for side-effect-only loops (external commands, printing)
 - FP is a tool, not a religion — always ask "is this actually clearer?"
 - Functions must be defined before use (nushell resolves top-down), so `main` goes last
+
+### Output
+
+- **Raw data table** for query results that users might pipe/filter (`hook list`, `zenix list`)
+- **Styled catalog** (`lib/style.nu`) for human-only reports (`help`, `zenix sync`)
+- Rule: if you'd write `| where` after it, raw data. One-shot display, style it.

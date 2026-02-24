@@ -15,7 +15,7 @@ export def colors [] {
 export def ok [text: string] { $"(ansi green)($text)(ansi reset)" }
 export def warn [text: string] { $"(ansi yellow)($text)(ansi reset)" }
 export def err [text: string] { $"(ansi red)($text)(ansi reset)" }
-export def header [text: string] { $"(ansi blue)[($text)](ansi reset)" }
+export def header [text: string] { $"(ansi yellow_bold)[($text)](ansi reset)" }
 export def dim [text: string] { $"(ansi grey)($text)(ansi reset)" }
 export def highlight [text: string] { $"(ansi cyan)($text)(ansi reset)" }
 export def accent [text: string] { $"(ansi magenta)($text)(ansi reset)" }
