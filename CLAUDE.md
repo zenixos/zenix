@@ -22,13 +22,15 @@
 ### Pipelines
 
 - `$x | default $fallback` over `if $x != null { $x } else { $fallback }`
-- `| match $x { null => $in, _ => ($in | insert ...) }` to avoid `mut` + conditional assignment
+- `| if $x != null { $in | insert ... } else { $in }` for conditional pipeline transforms
 - But don't force pipeline style when if/else with early return is clearer
 
 ### Gotchas
 
 - `let [a b] = ...` destructuring does NOT work in nushell — use an intermediate result record instead
 - `{}` in a match arm is a closure (returns nothing), not an empty record — use `({})` for empty records
+- `$in` is NOT available inside match arms — use `if/else` for conditional pipeline operations
+- `each` swallows external command stdout — use `for` for side-effect loops (hook execution, printing)
 
 ### main structure
 
@@ -40,6 +42,7 @@
 ### General
 
 - No `mut` — use pipelines, match, or precomputed lets
-- No `for` loops — use `each`, `reduce`, `where`
+- No `for` loops for data transforms — use `each`, `reduce`, `where`
+- `for` is OK for side-effect-only loops (external commands, printing)
 - FP is a tool, not a religion — always ask "is this actually clearer?"
 - Functions must be defined before use (nushell resolves top-down), so `main` goes last

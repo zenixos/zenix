@@ -32,24 +32,21 @@ export def --wrapped main [...args] {
         exit 1
     }
 
-    # SkillStart hooks
-    skill-hooks "SkillStart" $skill
-
-    # Try <cmd>.nu subcommand first
+    # Subcommand: zenix run agent list → agent/list.nu
     if $cmd != "" and (not ($cmd | str starts-with "-")) {
         let script = ($skill_dir | path join $"($cmd).nu")
         if ($script | path exists) {
+            skill-hooks "SkillStart" $skill
             nu $script ...$cmd_rest
             skill-hooks "SkillEnd" $skill
             return
         }
     }
 
-    # Fallback to start.nu
-    let default_script = ($skill_dir | path join "start.nu")
-    if ($default_script | path exists) {
-        nu $default_script ...$rest
-        skill-hooks "SkillEnd" $skill
+    # No subcommand or unknown subcommand: run mod.nu (shows help)
+    let mod_script = ($skill_dir | path join "mod.nu")
+    if ($mod_script | path exists) {
+        nu $mod_script ...$rest
         return
     }
 

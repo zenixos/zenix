@@ -83,7 +83,7 @@ def pick-session [sessions: list] {
 export def main [
     --data(-d)    # output table for piping
 ] {
-    job spawn { session sync }
+    job spawn { agent-session sync }
 
     let sessions = (load-sessions)
     if ($sessions | is-empty) {

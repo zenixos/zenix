@@ -21,7 +21,7 @@ export def main [
     let workspace = ($env.HOME | path join $".workspace/($display_id)")
     let project = (try { git rev-parse --show-toplevel | str trim } catch { pwd })
     mkdir $workspace
-    session add $display_id $session_id $ctx.fw_name $project
+    agent-session add $display_id $session_id $ctx.fw_name $project
 
     let context = ([
         "# Session Info"

@@ -26,7 +26,7 @@ def yaml-launch [s: record, prompt: string] {
 def normal-launch [s: record, id: string, prompt?: string, mode?: string] {
     let ctx = (agent-config load --framework $s.framework)
     let vals = ({ resume: $s.session_id }
-        | match $prompt { null => $in, _ => ($in | insert prompt $prompt) })
+        | if $prompt != null { $in | insert prompt $prompt } else { $in })
     let args = (agent-config build-args $ctx $vals --mode $mode)
     exec zmx attach $id $ctx.command ...$args
 }
@@ -38,7 +38,7 @@ export def main [
     --yaml(-y)                # resume via YAML + direct API
     --mode(-m): string        # mode override
 ] {
-    let s = (session lookup $id)
+    let s = (agent-session lookup $id)
     if $s.project != "" and ($s.project | path exists) { cd $s.project }
 
     if $yaml and $prompt == null {
