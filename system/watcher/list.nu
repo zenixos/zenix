@@ -17,7 +17,7 @@ export def main [
         use ~/zenix/lib/style.nu
         let data = ($watchers | each {|w|
             let tags = match $w.type {
-                "check" => (style dim $w.cron)
+                "poll" => (style dim $w.cron)
                 "path" => (style dim $w.path)
                 "cron" => (style dim $w.cron)
                 _ => ""

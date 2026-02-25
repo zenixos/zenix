@@ -1,7 +1,7 @@
 #!/usr/bin/env nu
 # cron: */5 * * * *
 
-export def check [] {
+export def poll [] {
     date now | format date "%Y-%m-%d %H:%M"
 }
 

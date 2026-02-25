@@ -1,5 +1,5 @@
 #!/usr/bin/env nu
-# Called by cron for each watcher: run check fn, diff snapshot, fire action
+# Called by cron for each watcher: run poll fn, diff snapshot, fire action
 
 use ./watcher-load.nu
 
@@ -16,17 +16,17 @@ def snapshot-changed [name: string, new_output: string] {
     ($new_output | str trim) != (open $file --raw | str trim)
 }
 
-def run-check [script: string] {
+def run-poll [script: string] {
     let mod_name = ($script | path basename | str replace ".nu" "")
-    ^nu -c $"use ($script); ($mod_name) check" | str trim
+    ^nu -c $"use ($script); ($mod_name) poll" | str trim
 }
 
 export def main [name: string] {
     let config = (watcher-load | where name == $name | first)
 
     match $config.type {
-        "check" => {
-            let output = (run-check $config.script)
+        "poll" => {
+            let output = (run-poll $config.script)
             if (snapshot-changed $config.name $output) {
                 $output | save -f (snapshot-file $config.name)
                 ^nu $config.script $output

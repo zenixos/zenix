@@ -35,15 +35,15 @@ Frontmatter:
 Script interface:
 - `main [file: string]`: called with the changed file path
 
-### check — poll + diff
+### poll — poll + diff
 
-Runs a check function on schedule, diffs output against last snapshot, fires main only when changed.
+Runs a poll function on schedule, diffs output against last snapshot, fires main only when changed.
 
 ```nu
 #!/usr/bin/env nu
 # cron: */5 * * * *
 
-export def check [] {
+export def poll [] {
     http get https://api.example.com/status | get count | into string
 }
 
@@ -56,12 +56,12 @@ Frontmatter:
 - `cron` (optional): cron expression, default `*/5 * * * *`
 
 Script interface:
-- `check []`: returns current state as string
+- `poll []`: returns current state as string
 - `main [data: string]`: called with new state when it differs from snapshot
 
 ### cron — blind schedule
 
-Runs main on a cron schedule. No check, no diff.
+Runs main on a cron schedule. No poll, no diff.
 
 ```nu
 #!/usr/bin/env nu
@@ -82,7 +82,7 @@ Script interface:
 
 Inferred from script content:
 - Has `path:` frontmatter → **path**
-- Has `export def check` → **check**
+- Has `export def poll` → **poll**
 - Has only `cron:` frontmatter → **cron**
 
 ## Defaults
@@ -102,11 +102,11 @@ Any skill can add watchers by placing scripts in its `watchers/` directory.
 ```
 data/watcher/
   paths.last    # serialized path watcher config for change detection
-  snapshots/    # check watcher snapshots: {name}.last
+  snapshots/    # poll watcher snapshots: {name}.last
 ```
 
 ## Architecture
 
-- **cron**: system crontab manages check/cron watchers
+- **cron**: system crontab manages poll/cron watchers
 - **nushell watch**: single zmx session (`zenix-watcher`) runs all path watchers
 - **_sync**: meta-cron entry runs every minute, re-discovers and syncs everything

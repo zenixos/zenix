@@ -9,10 +9,10 @@ const DEFAULTS = {
 }
 
 def infer-type [meta: record, raw: string] {
-    let has_check = ($raw | lines | any {|l| $l | str starts-with "export def check" })
+    let has_poll = ($raw | lines | any {|l| $l | str starts-with "export def poll" })
     let has_path = ($meta | get -o path | is-not-empty)
     let has_cron = ($meta | get -o cron | is-not-empty)
-    if $has_path { "path" } else if $has_check { "check" } else if $has_cron { "cron" } else { null }
+    if $has_path { "path" } else if $has_poll { "poll" } else if $has_cron { "cron" } else { null }
 }
 
 def build-config [file: string] {

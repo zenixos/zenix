@@ -3,7 +3,7 @@
 const MARKER = "# watcher:"
 const META_MARKER = "# watcher:_sync"
 const NU_BIN = "/opt/homebrew/bin/nu"
-const CHECK_SCRIPT = (path self | path dirname | path join "watcher-check.nu")
+const POLL_SCRIPT = (path self | path dirname | path join "watcher-poll.nu")
 const SYNC_SCRIPT = (path self | path dirname | path join "watcher-sync.nu")
 
 export def read-cron [] { try { ^crontab -l | lines } catch { [] } }
@@ -23,7 +23,7 @@ export def start [] {
 export def main [watchers: list] {
     let kept = (read-cron | where {|l| (not-watcher $l) or (is-sync $l) })
     let entries = ($watchers
-        | where {|w| $w.type in ["check" "cron"] }
-        | each {|w| $"($w.cron) ($NU_BIN) ($CHECK_SCRIPT) ($w.name)  ($MARKER)($w.name)" })
+        | where {|w| $w.type in ["poll" "cron"] }
+        | each {|w| $"($w.cron) ($NU_BIN) ($POLL_SCRIPT) ($w.name)  ($MARKER)($w.name)" })
     override-cron ($kept | append $entries)
 }
