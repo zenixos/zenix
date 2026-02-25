@@ -1,6 +1,6 @@
 ---
 name: watcher
-description: Auto-discovery watcher system for file, scheduled, and API triggers.
+description: Auto-discovery watcher system for file, scheduled, and poll triggers.
 ---
 
 # Watcher
@@ -18,7 +18,7 @@ watcher stop              # remove all cron entries, kill file watches
 
 ### path — file watcher
 
-Watches a directory for file changes via fswatch.
+Watches a directory for file changes via nushell `watch`.
 
 ```nu
 #!/usr/bin/env nu
@@ -44,7 +44,6 @@ Runs a check function on schedule, diffs output against last snapshot, fires mai
 # cron: */5 * * * *
 
 export def check [] {
-    # return current state (string output)
     http get https://api.example.com/status | get count | into string
 }
 
@@ -86,6 +85,12 @@ Inferred from script content:
 - Has `export def check` → **check**
 - Has only `cron:` frontmatter → **cron**
 
+## Defaults
+
+- `cron`: `*/5 * * * *`
+- `debounce`: 5
+- `exclude`: `.DS_Store`, `.git`, `.jj`, `.env`
+
 ## Discovery
 
 Watchers are auto-discovered from: `{ZENIX_ROOT}/*/*/watchers/*.nu`
@@ -96,12 +101,12 @@ Any skill can add watchers by placing scripts in its `watchers/` directory.
 
 ```
 data/watcher/
-  paths/        # symlinks for file watchers: {name} → watched dir
+  paths.last    # serialized path watcher config for change detection
   snapshots/    # check watcher snapshots: {name}.last
 ```
 
 ## Architecture
 
 - **cron**: system crontab manages check/cron watchers
-- **fswatch**: single process in zmx watches all path watcher symlinks
-- **_reconcile**: meta-cron entry runs every minute, re-discovers and syncs everything
+- **nushell watch**: single zmx session (`zenix-watcher`) runs all path watchers
+- **_sync**: meta-cron entry runs every minute, re-discovers and syncs everything

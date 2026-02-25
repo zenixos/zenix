@@ -1,6 +1,6 @@
 # File watch via nushell watch — single zmx session
 
-const ZMX_SESSION = "zenix-path-watcher"
+const ZMX_SESSION = "zenix-watcher"
 const STATE_FILE = (path self | path dirname | path join "../data/paths.last")
 
 def is-running [] { $ZMX_SESSION in (try { ^zmx list --short | lines } catch { [] }) }

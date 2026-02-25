@@ -19,9 +19,9 @@ export def main [] {
 
     let cron_entries = (watcher-cron read-cron)
     let zmx_sessions = try { ^zmx list --short | lines } catch { [] }
-    let reconcile_active = ($cron_entries | any {|l| watcher-cron is-reconcile $l })
-    let path_active = ("zenix-path-watcher" in $zmx_sessions)
-    let status_label = if $reconcile_active { style ok "active" } else { style err "inactive" }
+    let sync_active = ($cron_entries | any {|l| watcher-cron is-sync $l })
+    let path_active = ("zenix-watcher" in $zmx_sessions)
+    let status_label = if $sync_active { style ok "active" } else { style err "inactive" }
     print $"scheduler: ($status_label)"
 
     $watchers | each {|w|

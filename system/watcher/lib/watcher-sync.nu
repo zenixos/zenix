@@ -1,5 +1,5 @@
 #!/usr/bin/env nu
-# Called by _reconcile cron every minute: sync all watchers
+# Called by _sync cron every minute: sync all watchers
 
 use ./watcher-load.nu
 use ./watcher-cron.nu

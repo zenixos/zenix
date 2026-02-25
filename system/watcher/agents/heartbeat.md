@@ -2,7 +2,7 @@
 name: heartbeat
 description: Periodic check for time-based tasks and proactive monitoring
 model: sonnet
-permissions: auto
+mode: auto
 skills: vault, browser, google, feishu
 ---
 

@@ -5,7 +5,7 @@ use ~/zenix/lib/frontmatter.nu
 const DEFAULTS = {
     cron: "*/5 * * * *"
     debounce: 5
-    exclude: [".DS_Store" ".git"]
+    exclude: [".DS_Store" ".git" ".jj" ".env"]
 }
 
 def infer-type [meta: record, raw: string] {
@@ -21,7 +21,7 @@ def build-config [file: string] {
     let type = (infer-type $meta $raw)
     if $type == null { return null }
 
-    let name = ($file | path basename | str replace ".nu" "" | str replace ".sh" "")
+    let name = ($file | path basename | str replace ".nu" "")
     let skill = ($file | path dirname | path dirname | path basename)
 
     {
@@ -33,10 +33,9 @@ def build-config [file: string] {
     }
 }
 
-# Discover all watchers from */*/watchers/*.{nu,sh}
+# Discover all watchers from */*/watchers/*.nu
 export def main [] {
     glob $"($env.ZENIX_ROOT)/*/*/watchers/*.nu"
-    | append (glob $"($env.ZENIX_ROOT)/*/*/watchers/*.sh")
     | each {|f| build-config $f }
     | where {|r| $r != null }
     | sort-by skill name
