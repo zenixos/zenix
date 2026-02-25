@@ -14,7 +14,7 @@ export def main [
     if $data {
         $watchers | select name type skill cron path
     } else {
-        use ~/zenix/lib/style.nu
+        use lib/style.nu
         let data = ($watchers | each {|w|
             let tags = match $w.type {
                 "poll" => (style dim $w.cron)

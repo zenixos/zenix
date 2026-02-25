@@ -25,7 +25,7 @@ set -euo pipefail
 
 # SKILL_DIR from zenix dispatcher, fallback to ZENIX_DIR from shell env
 : "${SKILL_DIR:=$ZENIX_DIR}"
-SKILLS_DIR="$ZENIX_ROOT/skills"
+SKILLS_DIR="$ZENIX_ROOT"
 DATA_ROOT="$ZENIX_ROOT/data"
 
 source "$SKILL_DIR/lib/output-format.sh"
@@ -38,7 +38,7 @@ show_help() {
     echo "  zenix convert <category/skill> [github-user]"
     echo ""
     echo "Arguments:"
-    echo "  category/skill   Path relative to skills/ (e.g., core/memory)"
+    echo "  category/skill   Path relative to zenix root (e.g., native/memory)"
     echo "  github-user      GitHub username (default: zhengyishen0)"
     echo ""
     echo "Example:"
@@ -116,12 +116,12 @@ main() {
     # Step 3: Remove directory from git
     echo -e "${BLUE}[3/6]${NC} Removing original directory..."
     cd "$ZENIX_ROOT"
-    git rm -rf "skills/$skill_path"
-    ok "Removed skills/$skill_path"
+    git rm -rf "$skill_path"
+    ok "Removed $skill_path"
 
     # Step 4: Add as submodule
     echo -e "${BLUE}[4/6]${NC} Adding as submodule..."
-    git submodule add "$repo_url" "skills/$skill_path"
+    git submodule add "$repo_url" "$skill_path"
     ok "Added submodule"
 
     # Step 5: Commit with git

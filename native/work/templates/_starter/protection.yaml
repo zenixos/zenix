@@ -1,0 +1,14 @@
+# Protection settings for {{name}}
+#
+# Controls workspace enforcement for this skill/repo.
+# See: native/work/config/protection.yaml for global settings
+
+protection: strict    # strict | loose
+# protection: loose   # Skip workspace enforcement entirely
+
+loose_paths: []       # Paths allowed without workspace (when strict)
+# loose_paths:
+#   - scripts/**      # Allow editing scripts directly
+#   - docs/**         # Allow editing documentation
+#   - .tmp/**         # Allow temp files
+#   - "*.md"          # Allow markdown files

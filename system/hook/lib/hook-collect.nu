@@ -1,6 +1,6 @@
 # Collect hook configs from script frontmatter
 
-use ~/zenix/lib/frontmatter.nu
+use lib/frontmatter.nu
 
 # Collect all hooks from script frontmatter
 # Returns: [{ event, scope, script, matcher, timeout, description, hooks_dir, skill_dir }]

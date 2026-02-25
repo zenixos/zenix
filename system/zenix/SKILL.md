@@ -13,7 +13,7 @@ Unified command dispatcher for the zenix skill system.
 zenix                    # List available skills
 zenix list               # Same as above
 zenix <skill> [args]     # Run a skill
-zenix create <name>      # Create new skill in local/
+zenix create <name>      # Create new skill
 zenix doctor [name]      # Validate skill conventions
 ```
 
@@ -42,10 +42,10 @@ zenix doctor vault       # Check specific skill
 
 ## Structure
 
-Skills live in `~/.zenix/skills/<category>/<name>/` (repo is symlinked to `~/.zenix`).
+Skills live in `~/.zenix/<tier>/<name>/` (repo is symlinked to `~/.zenix`).
 
 ```
-skills/<category>/<name>/
+<tier>/<name>/
 ├── SKILL.md              # Context for AI (required)
 ├── run                   # Thin dispatcher (routes to scripts/)
 ├── scripts/              # One script per command
@@ -58,14 +58,13 @@ skills/<category>/<name>/
 └── data -> ~/.zenix/data/<name>/   # Symlink to persistent storage
 ```
 
-**Categories:**
+**Tiers:**
 
-| Category | Location | Tracking |
-|----------|----------|----------|
+| Tier | Location | Tracking |
+|------|----------|----------|
 | `system` | Monorepo | Core infrastructure, always present |
-| `core` | Monorepo | Essential skills, always present |
-| `community` | Submodules | Distributable skills, `zenix-<name>` repos |
-| `local` | Monorepo | Machine-specific skills, not distributed |
+| `native` | Monorepo | Essential skills, always present |
+| `plugin` | Submodules | Distributable skills, `zenix-<name>` repos |
 
 ## Layers
 
@@ -147,16 +146,16 @@ esac
 
 ```bash
 mkdir -p ~/.zenix/data/<name>
-ln -s ~/.zenix/data/<name> skills/<name>/data
+ln -s ~/.zenix/data/<name> <tier>/<name>/data
 ```
 
 Scripts use relative `./data` — portable, no hardcoded paths.
 
 | Location | Contains | In Git |
 |----------|----------|--------|
-| `skills/<name>/` | Code, config, prompts | Yes |
+| `<tier>/<name>/` | Code, config, prompts | Yes |
 | `~/.zenix/data/<name>/` | Runtime data, state | No |
-| `skills/<name>/data` | Symlink | Yes (link only) |
+| `<tier>/<name>/data` | Symlink | Yes (link only) |
 
 ## SKILL.md Format
 
@@ -217,7 +216,7 @@ Unified list formatter for consistent output across skills.
 
 ```bash
 # Usage
-source "$ZENIX_ROOT/skills/system/zenix/lib/list-format.sh"
+source "$ZENIX_ROOT/system/zenix/lib/list-format.sh"
 printf '%s\t%s\t%s\t%s\n' "skill" "name" "tag" "description" | list_format --group
 ```
 
@@ -238,22 +237,22 @@ name (tag): description
 3. **Shared data** — skills read/write to known paths
 4. **Scripts** — one skill calls another's `scripts/`
 
-## Community Skills (Submodules)
+## Plugin Skills (Submodules)
 
-Community skills are separate repos, tracked as git submodules.
+Plugin skills are separate repos, tracked as git submodules.
 
 **Naming:** `zenix-<skill>` (e.g., `zenix-wechat`, `zenix-feishu`)
 
-### Adding a Community Skill
+### Adding a Plugin Skill
 
 ```bash
-git submodule add https://github.com/user/zenix-<skill>.git skills/community/<skill>
+git submodule add https://github.com/user/zenix-<skill>.git plugin/<skill>
 ```
 
-### Working on a Community Skill
+### Working on a Plugin Skill
 
 ```bash
-cd skills/community/<skill>     # Submodule has its own jj
+cd plugin/<skill>               # Submodule has its own jj
 jj new                          # Create work commit
 # ... make changes ...
 jj commit -m "description"
@@ -264,9 +263,9 @@ jj git push                     # Push to zenix-<skill> repo
 
 ```bash
 cd "$(work on 'bump skill')"    # Workspace in parent repo
-cd skills/community/<skill>
+cd plugin/<skill>
 git pull origin master
-cd ../..                        # Back to workspace root
+cd ..                           # Back to workspace root
 work done "bump <skill>"        # Commits new pointer
 ```
 

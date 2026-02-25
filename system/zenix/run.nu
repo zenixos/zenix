@@ -4,14 +4,10 @@
 use ./list.nu
 use ~/zenix/system/hook/lib/skill-hooks.nu
 
-# Search dirs for skill resolution
-const SEARCH_DIRS = ["system" "core" "skills"]
-
 # Resolve skill dir from search paths
 def find-skill-dir [skill: string] {
-    $SEARCH_DIRS
-    | each {|d| $env.ZENIX_ROOT | path join $d $skill }
-    | where {|p| $p | path exists }
+    glob $"($env.ZENIX_ROOT)/*/($skill)"
+    | where {|p| ($p | path join "mod.nu") | path exists }
     | first | default ""
 }
 

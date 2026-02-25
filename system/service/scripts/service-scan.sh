@@ -9,7 +9,7 @@ CACHE_FILE="$CACHE_DIR/services.yaml"
 PORT="${ZENIX_SERVICE_PORT:-8900}"
 TIMEOUT=3  # seconds per host
 
-source "${ZENIX_ROOT:-$HOME/.zenix}/skills/system/zenix/lib/output-format.sh" 2>/dev/null || {
+source "${ZENIX_ROOT:-$HOME/.zenix}/system/zenix/lib/output-format.sh" 2>/dev/null || {
     ok() { echo "[ok] $*"; }
     warn() { echo "[warn] $*"; }
     err() { echo "[error] $*" >&2; }

@@ -6,8 +6,8 @@ $env.ZENIX_ROOT = $ZENIX_ROOT_DIR
 # Module search path
 const NU_LIB_DIRS = [
     (path self | path dirname | path join "system")
-    (path self | path dirname | path join "core")
-    (path self | path dirname | path join "skills")
+    (path self | path dirname | path join "native")
+    (path self | path dirname | path join "plugin")
 ]
 
 # Auto-discover and load skill env vars from env.yaml

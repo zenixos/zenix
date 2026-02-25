@@ -1,5 +1,5 @@
 # User permissions template
-# Copy to: skills/<category>/<skill>/config/users.yaml
+# Copy to: <tier>/<skill>/config/users.yaml
 #
 # If this file doesn't exist, all users are allowed.
 # If this file exists but is empty, all users are allowed.

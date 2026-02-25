@@ -1,6 +1,6 @@
 # Discover all watcher scripts across zenix
 
-use ~/zenix/lib/frontmatter.nu
+use lib/frontmatter.nu
 
 const DEFAULTS = {
     cron: "*/5 * * * *"

@@ -1,5 +1,5 @@
 # Example: agent service config
-# Copy to: skills/system/agent/config/service.yaml
+# Copy to: system/agent/config/service.yaml
 
 service:
   mode: fastest           # Stateless - any host can spawn agents

@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Service feature test suite
-# Run: ./skills/system/service/tests/run-tests.sh
+# Run: ./system/service/tests/run-tests.sh
 
 set -euo pipefail
 
@@ -55,7 +55,7 @@ test_case() {
 setup_test_skill() {
     log "Setting up test skill..."
 
-    local skill_dir="$ZENIX_ROOT/skills/local/test-service"
+    local skill_dir="$ZENIX_ROOT/plugin/test-service"
     mkdir -p "$skill_dir/config" "$skill_dir/scripts"
 
     # Run script
@@ -100,7 +100,7 @@ EOF
 }
 
 cleanup_test_skill() {
-    rm -rf "$ZENIX_ROOT/skills/local/test-service"
+    rm -rf "$ZENIX_ROOT/plugin/test-service"
 }
 
 # ─────────────────────────────────────────────────────────────

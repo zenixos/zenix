@@ -50,7 +50,7 @@ def kill-stale [sessions: list] {
 # ── Rendering ──
 
 def format-line [r: record] {
-    use ~/zenix/lib/style.nu
+    use lib/style.nu
 
     let marker = match $r.status { "run" => (style ok "[run]"), _ => (style dim "[sav]") }
     let date = match ($r.updated | is-not-empty) { true => (style dim $r.updated), _ => "" }

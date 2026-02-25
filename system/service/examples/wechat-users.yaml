@@ -1,5 +1,5 @@
 # Example: wechat user permissions
-# Copy to: skills/community/wechat/config/users.yaml
+# Copy to: plugin/wechat/config/users.yaml
 
 users:
   zhengyishen@github:

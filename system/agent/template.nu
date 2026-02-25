@@ -1,8 +1,8 @@
 #!/usr/bin/env nu
 # description: Run agent from template or list templates
 
-use ~/zenix/lib/md.nu
-use ~/zenix/lib/frontmatter.nu
+use lib/md.nu
+use lib/frontmatter.nu
 use ./start.nu
 
 # List all available agent templates
@@ -45,7 +45,7 @@ export def main [
         return
     }
 
-    let matches = (glob $"($env.ZENIX_ROOT)/skills/*/agents/($name).md")
+    let matches = (glob $"($env.ZENIX_ROOT)/*/*/agents/($name).md")
     if ($matches | is-empty) {
         print -e $"Agent template not found: ($name)"
         exit 1

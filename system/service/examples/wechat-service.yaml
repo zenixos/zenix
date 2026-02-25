@@ -1,5 +1,5 @@
 # Example: wechat service config
-# Copy to: skills/community/wechat/config/service.yaml
+# Copy to: plugin/wechat/config/service.yaml
 
 service:
   mode: aggregate         # Call all hosts, user data is distributed

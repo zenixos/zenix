@@ -26,8 +26,8 @@ is_remote_skill() {
 
     # Check if skill exists locally
     local local_run
-    for category in system core community local; do
-        local_run="${ZENIX_ROOT:-$HOME/.zenix}/skills/$category/$skill/run"
+    for tier in system native plugin; do
+        local_run="${ZENIX_ROOT:-$HOME/.zenix}/$tier/$skill/run"
         if [[ -x "$local_run" ]]; then
             return 1  # Local skill exists, not remote
         fi
@@ -277,6 +277,6 @@ refresh_cache_if_needed() {
     # If skill not in cache, try to scan
     if [[ ! -f "$CACHE_FILE" ]] || ! yq -e ".services.$skill" "$CACHE_FILE" &>/dev/null; then
         echo "[info] Skill '$skill' not in cache, scanning..." >&2
-        "${ZENIX_ROOT:-$HOME/.zenix}/skills/system/service/scripts/scan.sh" >&2
+        "${ZENIX_ROOT:-$HOME/.zenix}/system/service/scripts/scan.sh" >&2
     fi
 }

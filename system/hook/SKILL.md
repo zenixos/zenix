@@ -19,11 +19,11 @@ zenix hook build             # Rebuild .claude/settings.json
 ## Structure
 
 ```
-skills/<category>/<skill>/hooks/
+<tier>/<skill>/hooks/
 ├── settings.yaml    # Hook config for this skill
 └── *.sh             # Hook scripts
 
-skills/system/hook/
+system/hook/
 ├── hooks/           # Infrastructure hooks
 │   ├── settings.yaml
 │   └── persist-env.sh
@@ -100,7 +100,7 @@ These fire when running `zenix <skill>`, managed by zenix dispatcher (not Claude
 
 ## How It Works
 
-1. `build.sh` scans all `skills/*/*/hooks/settings.yaml`
+1. `build.sh` scans all `/*/*/hooks/settings.yaml`
 2. Merges hooks into `.claude/settings.json`
 3. Preserves non-hook settings (env, statusLine, effortLevel)
 4. Watcher auto-runs build on any settings.yaml change

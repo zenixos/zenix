@@ -1,5 +1,5 @@
 # Service configuration template
-# Copy to: skills/<category>/<skill>/config/service.yaml
+# Copy to: <tier>/<skill>/config/service.yaml
 
 service:
   # Mode: how to handle multiple hosts

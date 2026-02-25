@@ -1,7 +1,7 @@
 #!/usr/bin/env nu
 use ./lib/watcher-load.nu
 use ./lib/watcher-cron.nu
-use ~/zenix/lib/style.nu
+use lib/style.nu
 
 const SNAPSHOT_DIR = (path self | path dirname | path join "data/snapshots")
 

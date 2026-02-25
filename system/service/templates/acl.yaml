@@ -1,5 +1,5 @@
 # Global service access control
-# Location: skills/system/service/config/acl.yaml
+# Location: system/service/config/acl.yaml
 #
 # Controls which devices and users can connect to each service.
 # This is checked BEFORE skill-level user permissions.

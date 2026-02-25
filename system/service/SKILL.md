@@ -68,7 +68,7 @@ zenix service ping <host>        # Test connectivity to a host
 
 ### Global Service ACL
 
-Location: `skills/system/service/config/acl.yaml`
+Location: `system/service/config/acl.yaml`
 
 ```yaml
 services:
@@ -90,7 +90,7 @@ services:
 
 ### Per-Skill Service Config
 
-Location: `skills/<category>/<skill>/config/service.yaml`
+Location: `<tier>/<skill>/config/service.yaml`
 
 ```yaml
 service:
@@ -106,7 +106,7 @@ service:
 
 ### Per-Skill User Permissions
 
-Location: `skills/<category>/<skill>/config/users.yaml`
+Location: `<tier>/<skill>/config/users.yaml`
 
 ```yaml
 users:

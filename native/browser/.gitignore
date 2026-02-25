@@ -1,0 +1,14 @@
+# Node.js dependencies
+node_modules/
+package-lock.json
+
+# Runtime state
+/tmp/
+*.log
+
+# Chrome profiles (user data)
+profiles/
+
+# Chrome runtime data
+data/
+node_modules
