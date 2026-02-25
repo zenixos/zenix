@@ -4,7 +4,8 @@
 use ./lib/watcher-cron.nu
 
 export def main [] {
-    watcher-cron uninstall-all
-    try { ^zmx kill watcher } catch { }
+    let kept = (watcher-cron read-cron | where {|l| watcher-cron not-watcher $l })
+    watcher-cron override-cron $kept
+    try { ^zmx kill zenix-watcher } catch { }
     print "watcher stopped"
 }

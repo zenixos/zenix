@@ -2,8 +2,6 @@
 
 use ~/zenix/lib/frontmatter.nu
 
-const SNAPSHOT_DIR = "~/.local/state/watchers/snapshots"
-
 def infer-type [meta: record, raw: string] {
     let has_check = ($raw | lines | any {|l| $l | str starts-with "export def check" })
     let has_path = ($meta | get -o path | is-not-empty)
@@ -37,5 +35,3 @@ export def discover-all [] {
     | where {|r| $r != null }
     | sort-by skill name
 }
-
-export def snapshot-dir [] { $SNAPSHOT_DIR | path expand }

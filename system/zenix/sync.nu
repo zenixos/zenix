@@ -31,6 +31,20 @@ def get-skill-desc [skill_dir: string] {
     match ($desc | is-not-empty) { true => $desc, _ => "" }
 }
 
+# ── Data Symlinks ──
+
+def sync-data-links [skills: list] {
+    let data_root = ($env.ZENIX_ROOT | path join "data")
+    $skills | each {|s|
+        let data_dir = ($data_root | path join $s.name)
+        let link = ($s.dir | path join "data")
+        if ($data_dir | path exists) and not ($link | path exists) {
+            ^ln -s $"../../../data/($s.name)" $link
+        }
+    }
+    null
+}
+
 # ── Generation ──
 
 def gen-mod [skill_dir: string, skill_name: string] {
@@ -114,8 +128,10 @@ def render-results [reports: list] {
 
 # Sync skill modules and imports
 export def main [] {
-    let nu_skills = (discover-skills | where has_nu)
+    let all_skills = (discover-skills)
+    let nu_skills = ($all_skills | where has_nu)
 
+    sync-data-links $all_skills
     $nu_skills | each {|s| gen-mod $s.dir $s.name }
     gen-env ($nu_skills | get name)
 
