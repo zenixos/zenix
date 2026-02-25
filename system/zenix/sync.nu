@@ -39,7 +39,7 @@ def sync-data-links [skills: list] {
         let data_dir = ($data_root | path join $s.name)
         let link = ($s.dir | path join "data")
         if ($data_dir | path exists) and not ($link | path exists) {
-            ^ln -s $"../../../data/($s.name)" $link
+            ^ln -s $"../../data/($s.name)" $link
         }
     }
     null

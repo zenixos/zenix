@@ -5,7 +5,7 @@ use ./lib/watcher-cron.nu
 use ./lib/watcher-reconcile.nu
 
 export def main [] {
-    watcher-cron install-reconcile
+    watcher-cron start
     watcher-reconcile
     print "watcher started"
 }

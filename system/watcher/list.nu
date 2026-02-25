@@ -1,12 +1,12 @@
 #!/usr/bin/env nu
 # description: List discovered watchers
 
-use ./lib/watcher-discover.nu
+use ./lib/watcher-load.nu
 
 export def main [
     --data(-d)    # raw table for piping
 ] {
-    let watchers = (watcher-discover discover-all)
+    let watchers = (watcher-load)
     if ($watchers | is-empty) {
         print "No watchers found."
         return

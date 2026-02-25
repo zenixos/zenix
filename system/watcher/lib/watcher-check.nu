@@ -1,9 +1,9 @@
 #!/usr/bin/env nu
 # Called by cron for each watcher: run check fn, diff snapshot, fire action
 
-use ./watcher-discover.nu
+use ./watcher-load.nu
 
-const SNAPSHOT_DIR = (path self | path dirname | path join "../data")
+const SNAPSHOT_DIR = (path self | path dirname | path join "../data/snapshots")
 
 def snapshot-file [name: string] {
     if not ($SNAPSHOT_DIR | path exists) { mkdir $SNAPSHOT_DIR }
@@ -22,7 +22,7 @@ def run-check [script: string] {
 }
 
 export def main [name: string] {
-    let config = (watcher-discover discover-all | where name == $name | first)
+    let config = (watcher-load | where name == $name | first)
 
     match $config.type {
         "check" => {

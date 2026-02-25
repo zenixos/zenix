@@ -2,6 +2,12 @@
 
 use ~/zenix/lib/frontmatter.nu
 
+const DEFAULTS = {
+    cron: "*/5 * * * *"
+    debounce: 5
+    exclude: [".DS_Store" ".git"]
+}
+
 def infer-type [meta: record, raw: string] {
     let has_check = ($raw | lines | any {|l| $l | str starts-with "export def check" })
     let has_path = ($meta | get -o path | is-not-empty)
@@ -20,15 +26,15 @@ def build-config [file: string] {
 
     {
         name: $name, type: $type, script: $file, skill: $skill
-        cron: ($meta | get -o cron | default "*/5 * * * *")
+        cron: ($meta | get -o cron | default $DEFAULTS.cron)
         path: ($meta | get -o path | default "")
-        debounce: ($meta | get -o debounce | default "5" | into int)
-        exclude: (frontmatter get-list $meta "exclude" | if ($in | is-empty) { [".DS_Store" ".git"] } else { $in })
+        debounce: ($meta | get -o debounce | default $DEFAULTS.debounce | into int)
+        exclude: (frontmatter get-list $meta "exclude" | if ($in | is-empty) { $DEFAULTS.exclude } else { $in })
     }
 }
 
 # Discover all watchers from */*/watchers/*.{nu,sh}
-export def discover-all [] {
+export def main [] {
     glob $"($env.ZENIX_ROOT)/*/*/watchers/*.nu"
     | append (glob $"($env.ZENIX_ROOT)/*/*/watchers/*.sh")
     | each {|f| build-config $f }
