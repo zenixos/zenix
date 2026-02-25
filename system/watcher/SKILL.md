@@ -1,197 +1,107 @@
 ---
 name: watcher
-description: Auto-discovery watcher system using yaml configuration.
+description: Auto-discovery watcher system for file, scheduled, and API triggers.
 ---
 
 # Watcher
 
-## Quick Start
+## Commands
 
-```bash
-# List discovered watchers
-skills/watcher/run.sh list
+```
+watcher list              # discovered watchers
+watcher status            # scheduler + per-watcher status
+watcher start             # install cron scheduler, start file watches
+watcher stop              # remove all cron entries, kill file watches
+```
 
-# Start all watchers
-skills/watcher/run.sh start
+## Watcher Types
 
-# Check status
-skills/watcher/run.sh status
+### path — file watcher
 
-# Stop all watchers
-skills/watcher/run.sh stop
+Watches a directory for file changes via fswatch.
+
+```nu
+#!/usr/bin/env nu
+# path: ~/Documents/notes/
+
+export def main [file: string] {
+    print $"changed: ($file)"
+}
+```
+
+Frontmatter:
+- `path` (required): directory to watch
+
+Script interface:
+- `main [file: string]`: called with the changed file path
+
+### check — poll + diff
+
+Runs a check function on schedule, diffs output against last snapshot, fires main only when changed.
+
+```nu
+#!/usr/bin/env nu
+# cron: */5 * * * *
+
+export def check [] {
+    # return current state (string output)
+    http get https://api.example.com/status | get count | into string
+}
+
+export def main [data: string] {
+    print $"status changed: ($data)"
+}
+```
+
+Frontmatter:
+- `cron` (optional): cron expression, default `*/5 * * * *`
+
+Script interface:
+- `check []`: returns current state as string
+- `main [data: string]`: called with new state when it differs from snapshot
+
+### cron — blind schedule
+
+Runs main on a cron schedule. No check, no diff.
+
+```nu
+#!/usr/bin/env nu
+# cron: 0 9 * * *
+
+export def main [] {
+    print "good morning"
+}
+```
+
+Frontmatter:
+- `cron` (required): cron expression
+
+Script interface:
+- `main []`: called on schedule, no arguments
+
+## Type Detection
+
+Inferred from script content:
+- Has `path:` frontmatter → **path**
+- Has `export def check` → **check**
+- Has only `cron:` frontmatter → **cron**
+
+## Discovery
+
+Watchers are auto-discovered from: `{ZENIX_ROOT}/*/*/watchers/*.nu`
+
+Any skill can add watchers by placing scripts in its `watchers/` directory.
+
+## State
+
+```
+data/watcher/
+  paths/        # symlinks for file watchers: {name} → watched dir
+  snapshots/    # check watcher snapshots: {name}.last
 ```
 
 ## Architecture
 
-```
-skills/
-├── core/
-│   └── vault/
-│       └── watchers/
-│           └── files.yaml      # Watcher config
-├── apps/
-│   └── feishu/
-│       └── watchers/
-│           └── notifications.yaml
-└── system/
-    └── watcher/
-        ├── SKILL.md            # This file
-        └── run.sh              # Central runner
-```
-
-Watchers are auto-discovered from: `skills/*/*/watchers/*.yaml`
-
-State is stored in: `~/.local/state/watchers/`
-- `pids/` - PID files for running watchers
-- `logs/` - Log files
-
-## Creating a Watcher
-
-Create a yaml file in `skills/<category>/<skill>/watchers/<name>.yaml`:
-
-### fswatch (File Watching)
-
-```yaml
-name: my-watcher
-description: Brief description for watcher list
-type: fswatch
-path: some/directory/
-events: [Created, Updated, AttributeModified, Renamed]
-exclude:
-  - "\.DS_Store"
-  - "\.git"
-debounce: 15
-
-rules:
-  # Match files, optionally exclude, run action
-  - match: "^.*\\.md$"
-    exclude: "^README\\.md$"
-    action: skills/my-skill/scripts/handle.sh
-
-  # Conditional rule (only runs if condition succeeds)
-  - match: "^tasks/.*\\.md$"
-    condition: "grep -q '^ready: true'"
-    action: skills/my-skill/scripts/process.sh
-```
-
-**Fields:**
-- `name`: Unique watcher identifier
-- `description`: Brief description for `zenix watcher list`
-- `type`: `fswatch`
-- `path`: Directory to watch (relative to PROJECT_ROOT or absolute)
-- `events`: fswatch events to monitor
-- `exclude`: Patterns to exclude from watching
-- `debounce`: Seconds to wait after last change before triggering (default: 15)
-- `rules`: List of matching rules
-
-**Rule fields:**
-- `match`: Regex pattern for relative path
-- `exclude`: (optional) Regex pattern to exclude
-- `condition`: (optional) Shell command that must succeed
-- `action`: Script to run (relative to PROJECT_ROOT or absolute)
-
-### cron (Time-Based)
-
-```yaml
-name: heartbeat
-description: Periodic health check
-type: cron
-schedule: "*/30 * * * *"
-action: skills/my-skill/scripts/heartbeat.sh
-```
-
-**Fields:**
-- `name`: Unique identifier
-- `description`: Brief description for `zenix watcher list`
-- `type`: `cron`
-- `schedule`: Cron expression
-- `action`: Script to run
-
-## Commands
-
-```bash
-# List all discovered watchers
-skills/watcher/run.sh list
-
-# Show status (running/stopped)
-skills/watcher/run.sh status
-
-# Start all watchers
-skills/watcher/run.sh start
-
-# Start specific watcher
-skills/watcher/run.sh start vault-files
-
-# Stop all watchers
-skills/watcher/run.sh stop
-
-# Stop specific watcher
-skills/watcher/run.sh stop vault-files
-
-# Tail logs for a watcher
-skills/watcher/run.sh logs vault-files
-```
-
-## Event Types (fswatch)
-
-Common fswatch events:
-- `Created` - File created
-- `Updated` - File modified
-- `Removed` - File deleted
-- `Renamed` - File renamed
-- `AttributeModified` - Permissions or metadata changed
-- `MovedFrom` - File moved from watched directory
-- `MovedTo` - File moved to watched directory
-
-## Example: Vault File Watcher
-
-```yaml
-# skills/agent/vault/watchers/files.yaml
-name: vault-files
-type: fswatch
-path: vault/
-events: [Created, Updated, AttributeModified, Renamed]
-exclude:
-  - "\.DS_Store"
-  - "\.obsidian"
-  - "/files/"
-debounce: 15
-
-rules:
-  # New note in vault root
-  - match: "^[^/]+\\.md$"
-    exclude: "^index\\.md$"
-    action: skills/vault/scripts/new-note.sh
-
-  # Submit task when flagged
-  - match: "^tasks/.*\\.md$"
-    condition: "grep -q '^submit: true'"
-    action: skills/vault/scripts/submit.sh
-```
-
-## Other Watcher Types
-
-For watchers not covered by fswatch/cron:
-
-### Hammerspoon (macOS System Events)
-
-```lua
--- ~/.hammerspoon/init.lua
-hs.application.watcher.new(function(name, event, app)
-  if event == hs.application.watcher.launched then
-    os.execute('claude -p "App launched: '..name..'"')
-  end
-end):start()
-```
-
-### urlwatch (API Polling)
-
-For APIs without webhooks:
-```bash
-pip install urlwatch
-urlwatch --add "https://example.com/status"
-```
-
----
-
-**Note:** fswatch is required for file watchers. Install with `brew install fswatch` (macOS) or `apt install inotify-tools` (Linux).
+- **cron**: system crontab manages check/cron watchers
+- **fswatch**: single process in zmx watches all path watcher symlinks
+- **_reconcile**: meta-cron entry runs every minute, re-discovers and syncs everything

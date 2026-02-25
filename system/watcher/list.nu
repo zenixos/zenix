@@ -1,8 +1,7 @@
 #!/usr/bin/env nu
-# description: List discovered watchers
-
 use ./lib/watcher-load.nu
 
+# List discovered watchers
 export def main [
     --data(-d)    # raw table for piping
 ] {
