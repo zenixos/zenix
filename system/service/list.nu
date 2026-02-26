@@ -2,17 +2,15 @@
 # description: List cached services
 
 use lib/style.nu
+use lib/service-path.nu
 
-def cache-file [] { $env.ZENIX_ROOT | path join "data/service/cache/services.yaml" }
-
-# List cached services
 export def main [--json] {
-    if not ((cache-file) | path exists) {
+    if not ($service_path.CACHE_FILE | path exists) {
         print -e (style warn "No cache found. Run: zenix run service scan")
         exit 1
     }
 
-    let cache = (open (cache-file))
+    let cache = (open $service_path.CACHE_FILE)
 
     if $json {
         $cache | to json
@@ -35,7 +33,7 @@ export def main [--json] {
         print $"($skill_name) \(mode: ($skill | get -o mode | default 'fastest'))"
         $hosts | columns | each {|host|
             let h = ($hosts | get $host)
-            let acc = match ($h | get -o accounts | default null) {
+            let acc = match ($h | get -o accounts) {
                 null => "shared"
                 _ => ($h.accounts | str join ", ")
             }

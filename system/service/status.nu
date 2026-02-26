@@ -2,12 +2,11 @@
 # description: Show service status
 
 use lib/style.nu
-use ./lib/service-discover.nu
-use ./lib/service-auth.nu
+use lib/service-path.nu
+use lib/service-discover.nu
+use lib/service-auth.nu
 
 const PORT = 8900
-
-def pid-file [] { $env.ZENIX_ROOT | path join "data/service/server.pid" }
 
 def status-badge [active: bool] {
     match $active { true => (style ok "active"), _ => (style warn "inactive") }
@@ -20,8 +19,8 @@ def is-alive [pid: string] {
 # Show service status
 export def main [] {
     # Daemon status
-    let daemon_active = if ((pid-file) | path exists) {
-        let pid = (open (pid-file) | str trim)
+    let daemon_active = if ($service_path.PID_FILE | path exists) {
+        let pid = (open $service_path.PID_FILE | str trim)
         let alive = (is-alive $pid)
         print $"daemon: (status-badge $alive) (if $alive { $'PID: ($pid)' } else { '(stale PID)' })"
         $alive
