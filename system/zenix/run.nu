@@ -2,8 +2,9 @@
 # description: Route to skills (default command)
 
 use ./list.nu
-use ./lib/timeout.nu
-use hook/lib/skill-hooks.nu
+use lib/timeout.nu
+use hook/lib/hook-runner.nu
+use service/lib/service-invoke.nu
 
 # Resolve skill dir from search paths
 def find-skill-dir [skill: string] {
@@ -13,26 +14,34 @@ def find-skill-dir [skill: string] {
 }
 
 def run-script [script: string, skill: string, args: list, timeout_dur: any] {
-    skill-hooks "SkillStart" $skill
+    hook-runner "SkillStart" $skill
 
-    if $timeout_dur == null {
-        nu $script ...$args
+    let root = $env.ZENIX_ROOT
+    let lib_paths = [$root $"($root)/system" $"($root)/plugin"] | str join (char record_sep)
+
+    let result = if $timeout_dur == null {
+        try {
+            nu -I $lib_paths $script ...$args
+            { ok: true }
+        } catch {|e|
+            { ok: false, value: ($e.msg | default "") }
+        }
     } else {
-        let result = (timeout run $timeout_dur { nu $script ...$args })
-        if $result.timed_out {
-            print -e $"Timed out after ($timeout_dur)"
-            skill-hooks "SkillEnd" $skill
-            exit 1
-        }
-        if not $result.ok {
-            print -e $result.value
-            skill-hooks "SkillEnd" $skill
-            exit 1
-        }
-        print -r $result.value
+        let r = (timeout $timeout_dur { nu -I $lib_paths $script ...$args })
+        if $r.ok { print -r ($r.value | default "") }
+        $r
     }
 
-    skill-hooks "SkillEnd" $skill
+    if not $result.ok {
+        match ($result.timed_out? | default false) {
+            true => { print -e $"Timed out after ($timeout_dur)" }
+            _ => { print -e ($result.value | default "") }
+        }
+    }
+
+    hook-runner "SkillEnd" $skill
+
+    if not $result.ok { exit 1 }
 }
 
 # Route to skills (default command)

@@ -80,7 +80,7 @@ def pick-session [sessions: list] {
 
 # List sessions or interactive picker
 export def main [
-    --data(-d)    # output table for piping
+    --interactive(-I)    # interactive picker via fzf
 ] {
     job spawn { agent-session sync }
 
@@ -92,8 +92,8 @@ export def main [
 
     kill-stale $sessions
 
-    match $data {
-        true => (format-table $sessions)
-        _ => (pick-session $sessions)
+    match $interactive {
+        true => (pick-session $sessions)
+        _ => (format-table $sessions)
     }
 }

@@ -5,7 +5,7 @@
 # On timeout: { ok: false, value: null, timed_out: true }
 # On error:   { ok: false, value: <error msg>, timed_out: false }
 
-export def run [timeout: duration, closure: closure] {
+export def main [timeout: duration, closure: closure] {
     let caller = (job id)
     let jid = (job spawn {
         let result = try {
