@@ -42,7 +42,7 @@ export def check-access [identity: record, skill_name: string] {
 export def check-command [user: string, skill_name: string, command: string] {
     let file = (glob $"($env.ZENIX_ROOT)/*/($skill_name)/config/users.yaml" | first)
     if $file == null { return true }
-    
+
     open $file
     | get -o users | get -o $user | get -o commands
     | default ["*"]

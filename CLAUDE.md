@@ -10,6 +10,8 @@
 
 - Extract when a function represents a **single concern** — even if called once. Test: does the name tell you more than the inlined code would?
 - When a function has multiple concerns (parse, auth, execute), extract each so the main flow reads like a table of contents
+- Pure functions return data or null — no error records, no status codes. Caller decides how to handle null
+- Matchers return bool, not `{ allowed: bool, reason: string }` — reason strings are noise
 - Don't extract: one-liners that are already self-evident (`split row '/'`, `where name == $x | first`)
 - Don't extract just to make `main` shorter — if it scatters a linear flow, it's worse
 
@@ -24,6 +26,8 @@
 
 - `$x | default $fallback` over `if $x != null { $x } else { $fallback }`
 - `| if $x != null { $in | insert ... } else { $in }` for conditional pipeline transforms
+- Let null propagate through `get -o` chains, catch with one `default` at the end
+- Prefer piping all the way — intermediate `let` + guard only when null means different things at different levels
 - But don't force pipeline style when if/else with early return is clearer
 
 ### Null-safe access
@@ -40,6 +44,7 @@
 - `{}` in a match arm is a closure (returns nothing), not an empty record — use `({})` for empty records
 - `$in` is NOT available inside match arms — use `if/else` for conditional pipeline operations
 - `each` swallows external command stdout — use `for` for side-effect loops (hook execution, printing)
+- `and`/`or` at start of a new line is parsed as an external command — keep on same line or use `let` bindings
 
 ### main structure
 

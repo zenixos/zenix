@@ -5,8 +5,12 @@ use service-auth.nu
 let skills = (service-discover)
 let hostname = (service-auth get-hostname)
 
-def with-status [status: int] {
-    $in | metadata set --merge {"http.response": {status: $status}}
+def respond [method: string, path: string, status: int] {
+    let msg = ($in | get -o error | default "")
+    let dur = ($in | get -o duration_ms)
+    let detail = ([$msg (if $dur != null { $"($dur)ms" })] | compact | str join " ")
+    print -e $"(date now | format date '%H:%M:%S') ($method) ($path) ($status) ($detail)"
+    if $status >= 400 { $in | metadata set --merge {"http.response": {status: $status}} } else { $in }
 }
 
 def parse-route [path: string, skills: list] {
@@ -39,11 +43,12 @@ def execute [skill_name: string, command: string, body: string, hostname: string
 
 def handle-post [req: record, body: string, skills: list, hostname: string] {
     let route = (parse-route $req.path $skills)
-    if $route == null { return ({ error: "not_found" } | with-status 404) }
+    if $route == null { return ({ error: "not_found" } | respond "POST" $req.path 404) }
 
-    if not (check-auth $req $route.skill $route.command) { return ({ error: "forbidden" } | with-status 403) }
+    if not (check-auth $req $route.skill $route.command) { return ({ error: "forbidden" } | respond "POST" $req.path 403) }
 
-    execute $route.skill $route.command $body $hostname
+    let result = (execute $route.skill $route.command $body $hostname)
+    $result | respond "POST" $req.path (if $result.ok { 200 } else { 500 })
 }
 
 {|req|
@@ -51,9 +56,9 @@ def handle-post [req: record, body: string, skills: list, hostname: string] {
     let path = ($req.path | str trim -c '/')
 
     match [$req.method $path] {
-        ["GET" "health"] => { status: "ok", host: $hostname }
-        ["GET" "services"] => { host: $hostname, port: $service_config.PORT, skills: $skills }
+        ["GET" "health"] => ({ status: "ok", host: $hostname } | respond "GET" $path 200)
+        ["GET" "services"] => ({ host: $hostname, port: $service_config.PORT, skills: $skills } | respond "GET" $path 200)
         ["POST" $_] => (handle-post $req ($body | default "") $skills $hostname)
-        _ => ({ error: "not_found" } | with-status 404)
+        _ => ({ error: "not_found" } | respond $req.method $path 404)
     }
 }
