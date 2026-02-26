@@ -2,15 +2,15 @@
 # description: List cached services
 
 use lib/style.nu
-use lib/service-path.nu
+use lib/service-config.nu
 
 export def main [--json] {
-    if not ($service_path.CACHE_FILE | path exists) {
+    if not ($service_config.CACHE_FILE | path exists) {
         print -e (style warn "No cache found. Run: zenix run service scan")
         exit 1
     }
 
-    let cache = (open $service_path.CACHE_FILE)
+    let cache = (open $service_config.CACHE_FILE)
 
     if $json {
         $cache | to json

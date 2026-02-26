@@ -1,11 +1,9 @@
 #!/usr/bin/env nu
 # description: List sessions or interactive picker
 
+use ./lib/agent-config.nu
 use ./lib/agent-session.nu
 use ./resume.nu
-
-const AGENT_DIR = (path self | path dirname)
-const INDEX_FILE = ($AGENT_DIR | path join "data/sessions.tsv")
 
 # ── Data ──
 
@@ -14,8 +12,8 @@ def first-line [text: string] {
 }
 
 def load-sessions [] {
-    let sessions = match ($INDEX_FILE | path exists) {
-        true => (try { open $INDEX_FILE } catch { [] })
+    let sessions = match ($agent_config.INDEX_FILE | path exists) {
+        true => (try { open $agent_config.INDEX_FILE } catch { [] })
         _ => []
     }
     if ($sessions | is-empty) { return [] }

@@ -1,15 +1,10 @@
-# Session index (TSV-backed)
-
 use ./claude-jsonl.nu
-
-const AGENT_DIR = (path self | path dirname | path join "..")
-const INDEX_FILE = ($AGENT_DIR | path join "data/sessions.tsv")
-const CONFIG_FILE = ($AGENT_DIR | path join "config/provider.yaml")
+use ./agent-config.nu
 
 def ensure-index [] {
-    mkdir ($INDEX_FILE | path dirname)
-    if not ($INDEX_FILE | path exists) {
-        "display_id\tsession_id\tframework\tproject\ttitle\tupdated\n" | save $INDEX_FILE
+    mkdir ($agent_config.INDEX_FILE | path dirname)
+    if not ($agent_config.INDEX_FILE | path exists) {
+        "display_id\tsession_id\tframework\tproject\ttitle\tupdated\n" | save $agent_config.INDEX_FILE
     }
 }
 
@@ -17,12 +12,12 @@ export def add [display_id: string, session_id: string, framework: string, proje
     ensure-index
     let updated = (date now | format date "%Y-%m-%d %H:%M")
     ([$display_id $session_id $framework $project "" $updated] | str join "\t")
-    + "\n" | save --append $INDEX_FILE
+    + "\n" | save --append $agent_config.INDEX_FILE
 }
 
 export def lookup [display_id: string] {
-    let matches = match ($INDEX_FILE | path exists) {
-        true => (open $INDEX_FILE | where display_id == $display_id)
+    let matches = match ($agent_config.INDEX_FILE | path exists) {
+        true => (open $agent_config.INDEX_FILE | where display_id == $display_id)
         _ => []
     }
     if ($matches | is-empty) {
@@ -59,9 +54,9 @@ def scan-framework [fw_name: string, fw: record, existing_map: record] {
 # Scan framework session dirs, rebuild index with titles
 export def sync [] {
     ensure-index
-    let config = (open $CONFIG_FILE)
-    let existing = match ($INDEX_FILE | path exists) {
-        true => (try { open $INDEX_FILE } catch { [] })
+    let config = (open $agent_config.PROVIDER_FILE)
+    let existing = match ($agent_config.INDEX_FILE | path exists) {
+        true => (try { open $agent_config.INDEX_FILE } catch { [] })
         _ => []
     }
     let existing_map = match ($existing | is-not-empty) {
@@ -79,6 +74,6 @@ export def sync [] {
     let merged = ($existing | append $scanned
         | reverse | uniq-by display_id | sort-by display_id)
 
-    $merged | to tsv | save -f $INDEX_FILE
+    $merged | to tsv | save -f $agent_config.INDEX_FILE
     $merged | length
 }

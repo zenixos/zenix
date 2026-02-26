@@ -1,16 +1,15 @@
 #!/usr/bin/env nu
+use ./lib/watcher-config.nu
 use ./lib/watcher-load.nu
 use ./lib/watcher-cron.nu
 use lib/style.nu
-
-const SNAPSHOT_DIR = (path self | path dirname | path join "data/snapshots")
 
 def status-badge [active: bool] {
     match $active { true => (style ok "active"), _ => (style warn "inactive") }
 }
 
 def snapshot-time [name: string] {
-    let file = ([$SNAPSHOT_DIR $"($name).last"] | path join)
+    let file = ([$watcher_config.SNAPSHOT_DIR $"($name).last"] | path join)
     if ($file | path exists) {
         ls $file | first | get modified | format date "%Y-%m-%d %H:%M"
     } else { "" }

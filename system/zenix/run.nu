@@ -3,7 +3,7 @@
 
 use ./list.nu
 use ./lib/timeout.nu
-use ~/zenix/system/hook/lib/skill-hooks.nu
+use hook/lib/skill-hooks.nu
 
 # Resolve skill dir from search paths
 def find-skill-dir [skill: string] {

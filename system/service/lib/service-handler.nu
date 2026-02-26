@@ -1,3 +1,4 @@
+use service-config.nu
 use service-discover.nu
 use service-auth.nu
 
@@ -72,7 +73,7 @@ def handle-post [req: record, body: string, skills: list, hostname: string] {
 
     match [$req.method $path] {
         ["GET" "health"] => { status: "ok", host: $hostname }
-        ["GET" "services"] => { host: $hostname, port: 8900, skills: $skills }
+        ["GET" "services"] => { host: $hostname, port: $service_config.PORT, skills: $skills }
         ["POST" $_] => (handle-post $req ($body | default "") $skills $hostname)
         _ => ({ error: "not_found" } | with-status 404)
     }

@@ -1,12 +1,12 @@
 # Call Anthropic Messages API
 # Reads endpoint + auth from provider.yaml, model from config defaults
 
-use ./agent-config.nu
+use ./agent-provider.nu
 
 export def main [--model: string]: list -> string {
     let messages = $in
-    let ctx = (agent-config load)
-    let model_id = $model | default (agent-config resolve-model $ctx $ctx.default_model)
+    let ctx = (agent-provider load)
+    let model_id = $model | default (agent-provider resolve-model $ctx $ctx.default_model)
     let provider_name = ($ctx.models | get $ctx.default_model | get provider)
     let provider = ($ctx.config.providers | get $provider_name)
     let url = $provider.endpoint

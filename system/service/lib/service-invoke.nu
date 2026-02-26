@@ -1,6 +1,5 @@
 use service-scan.nu
-
-const PORT = 8900
+use service-config.nu
 
 def resolve-skill [skill: string] {
     let data = (service-scan load-cache | get -o $skill)
@@ -45,7 +44,7 @@ def invoke-host [host: string, skill: string, command: string, args: list] {
 
     try {
         let response = (http post -t application/json
-            $"http://($host):($PORT)/($skill)/($command)"
+            $"http://($host):($service_config.PORT)/($skill)/($command)"
             $request)
         $response | merge { host: $host }
     } catch {

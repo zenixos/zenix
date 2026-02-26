@@ -1,7 +1,7 @@
 #!/usr/bin/env nu
 # description: Start or resume agent session
 
-use ./lib/agent-config.nu
+use ./lib/agent-provider.nu
 use ./lib/agent-session.nu
 
 # Start or resume agent session
@@ -14,7 +14,7 @@ export def main [
 ] {
     if $prompt == null { exec claude }
 
-    let ctx = (agent-config load --framework $framework)
+    let ctx = (agent-provider load --framework $framework)
 
     let session_id = (uuidgen | str trim | str downcase)
     let display_id = $"($ctx.prefix)-($session_id | str substring 0..7)"
@@ -35,8 +35,8 @@ export def main [
     let sys_prompt = match $system_prompt { null => $context, _ => $"($context)\n\n($system_prompt)" }
 
     let vals = ({ session_id: $session_id, add_dir: $add_dir, system_prompt: $sys_prompt, prompt: $prompt }
-        | match $model { null => $in, _ => ($in | insert model (agent-config resolve-model $ctx $model)) })
+        | match $model { null => $in, _ => ($in | insert model (agent-provider resolve-model $ctx $model)) })
 
-    let args = (agent-config build-args $ctx $vals --mode $mode)
+    let args = (agent-provider build-args $ctx $vals --mode $mode)
     exec zmx attach $display_id $ctx.command ...$args
 }

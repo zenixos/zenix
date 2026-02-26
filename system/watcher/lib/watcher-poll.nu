@@ -1,13 +1,12 @@
 #!/usr/bin/env nu
 # Called by cron for each watcher: run poll fn, diff snapshot, fire action
 
+use ./watcher-config.nu
 use ./watcher-load.nu
 
-const SNAPSHOT_DIR = (path self | path dirname | path join "../data/snapshots")
-
 def snapshot-file [name: string] {
-    if not ($SNAPSHOT_DIR | path exists) { mkdir $SNAPSHOT_DIR }
-    [$SNAPSHOT_DIR $"($name).last"] | path join
+    if not ($watcher_config.SNAPSHOT_DIR | path exists) { mkdir $watcher_config.SNAPSHOT_DIR }
+    [$watcher_config.SNAPSHOT_DIR $"($name).last"] | path join
 }
 
 def snapshot-changed [name: string, new_output: string] {

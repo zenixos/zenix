@@ -1,11 +1,9 @@
-use service-path.nu
-
-const PORT = 8900
+use service-config.nu
 
 def probe-host [host: string] {
     let start = (date now)
     let response = try {
-        http get --max-time 3sec $"http://($host):($PORT)/services"
+        http get --max-time 3sec $"http://($host):($service_config.PORT)/services"
     } catch { null }
     let latency_ms = ((date now) - $start | into int) / 1_000_000
 
@@ -58,15 +56,15 @@ export def refresh-cache [] {
     print "Scanning Tailscale peers for services..."
     let services = (collect-skills $all_hosts)
 
-    mkdir $service_path.CACHE_DIR
+    mkdir $service_config.CACHE_DIR
     let cache = { scanned_at: (date now | format date "%Y-%m-%dT%H:%M:%S%z"), services: $services }
-    $cache | to yaml | save -f $service_path.CACHE_FILE
+    $cache | to yaml | save -f $service_config.CACHE_FILE
 
     { count: ($services | columns | length), services: $services }
 }
 
 export def load-cache [] {
-    if not ($service_path.CACHE_FILE | path exists) { return null }
-    open $service_path.CACHE_FILE | get -o services | default {}
+    if not ($service_config.CACHE_FILE | path exists) { return null }
+    open $service_config.CACHE_FILE | get -o services | default {}
 }
 

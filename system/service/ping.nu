@@ -2,21 +2,20 @@
 # description: Test connectivity to a service host
 
 use lib/style.nu
-
-const PORT = 8900
+use lib/service-config.nu
 
 # Test connectivity to a service host
 export def main [host: string] {
-    print $"Pinging ($host):($PORT)..."
+    print $"Pinging ($host):($service_config.PORT)..."
 
     let start = (date now)
     let response = try {
-        http get --max-time 5sec $"http://($host):($PORT)/health"
+        http get --max-time 5sec $"http://($host):($service_config.PORT)/health"
     } catch { null }
     let latency_ms = ((date now) - $start | into int) / 1_000_000
 
     if $response == null {
-        print -e (style err $"No response from ($host):($PORT)")
+        print -e (style err $"No response from ($host):($service_config.PORT)")
         exit 1
     }
 
@@ -33,7 +32,7 @@ export def main [host: string] {
     print ""
     print "Services:"
     let services = try {
-        http get --max-time 5sec $"http://($host):($PORT)/services"
+        http get --max-time 5sec $"http://($host):($service_config.PORT)/services"
     } catch { null }
 
     if $services != null {

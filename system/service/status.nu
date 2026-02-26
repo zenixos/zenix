@@ -2,11 +2,10 @@
 # description: Show service status
 
 use lib/style.nu
-use lib/service-path.nu
+use lib/service-config.nu
 use lib/service-discover.nu
 use lib/service-auth.nu
 
-const PORT = 8900
 
 def status-badge [active: bool] {
     match $active { true => (style ok "active"), _ => (style warn "inactive") }
@@ -19,8 +18,8 @@ def is-alive [pid: string] {
 # Show service status
 export def main [] {
     # Daemon status
-    let daemon_active = if ($service_path.PID_FILE | path exists) {
-        let pid = (open $service_path.PID_FILE | str trim)
+    let daemon_active = if ($service_config.PID_FILE | path exists) {
+        let pid = (open $service_config.PID_FILE | str trim)
         let alive = (is-alive $pid)
         print $"daemon: (status-badge $alive) (if $alive { $'PID: ($pid)' } else { '(stale PID)' })"
         $alive
@@ -31,8 +30,8 @@ export def main [] {
 
     # Port check
     if (which lsof | is-not-empty) {
-        let port_bound = (do { ^lsof -i $":($PORT)" } | complete).exit_code == 0
-        print $"port: (status-badge $port_bound) ($PORT)"
+        let port_bound = (do { ^lsof -i $":($service_config.PORT)" } | complete).exit_code == 0
+        print $"port: (status-badge $port_bound) ($service_config.PORT)"
     }
 
     # Tailscale
