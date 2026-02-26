@@ -1,8 +1,8 @@
 use service-config.nu
-use service-discover.nu
+use service-load.nu
 use service-auth.nu
 
-let skills = (service-discover)
+let skills = (service-load)
 let hostname = (service-auth get-hostname)
 
 def respond [method: string, path: string, status: int] {

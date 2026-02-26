@@ -6,8 +6,6 @@ export def main [] {
     glob $"($env.ZENIX_ROOT)/*/*/config/service.yaml"
     | each {|f|
         let skill_dir = ($f | path dirname | path dirname)
-        let skill_name = ($skill_dir | path basename)
-        let tier = ($skill_dir | path dirname | path basename)
         let config = (open $f | get -o service | default {})
         let users_file = ($skill_dir | path join "config/users.yaml")
         let accounts = if ($users_file | path exists) {
@@ -15,8 +13,8 @@ export def main [] {
         } else { null }
 
         {
-            name: $skill_name
-            tier: $tier
+            name: ($skill_dir | path basename)
+            tier: ($skill_dir | path dirname | path basename)
             mode: ($config | get -o mode | default "fastest")
             timeout_ms: ($config | get -o timeout_ms | default 5000)
             commands: ($config | get -o commands | default {})

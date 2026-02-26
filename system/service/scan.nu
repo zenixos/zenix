@@ -5,12 +5,15 @@ use lib/style.nu
 use lib/service-scan.nu
 
 export def main [] {
+    print "Scanning Tailscale peers for services..."
     let result = (service-scan refresh-cache)
 
-    if $result.error? != null {
-        print -e (style err $result.error)
+    if $result == null {
+        print -e (style err "tailscale not installed")
         exit 1
     }
+
+    for host in $result.hosts { print $"  ($host): probed" }
 
     match ($result.count > 0) {
         true => (print (style ok $"Cache updated: ($result.count) service\(s)"))

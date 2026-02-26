@@ -7,7 +7,7 @@ def resolve-skill [skill: string] {
 
     print -e $"[info] Skill '($skill)' not in cache, scanning..."
     let result = (service-scan refresh-cache)
-    if $result.error? != null { return null }
+    if $result == null { return null }
     $result.services | get -o $skill
 }
 

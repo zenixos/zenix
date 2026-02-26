@@ -3,7 +3,7 @@
 
 use lib/style.nu
 use lib/service-config.nu
-use lib/service-discover.nu
+use lib/service-load.nu
 use lib/service-auth.nu
 
 
@@ -45,7 +45,7 @@ export def main [] {
     # Hosted skills
     print ""
     print "Hosted skills:"
-    let skills = (service-discover)
+    let skills = (service-load)
     if ($skills | is-empty) {
         print "  (none)"
     } else {
