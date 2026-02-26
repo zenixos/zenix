@@ -4,7 +4,7 @@
 use ./list.nu
 use lib/timeout.nu
 use hook/lib/hook-runner.nu
-use service/lib/service-invoke.nu
+use service/lib/service-client.nu
 
 def parse-args [args: list] {
     let args = ($args | where {|a| $a != ""})
@@ -66,6 +66,6 @@ export def --wrapped main [--timeout: duration, ...args] {
 
     match $route.type {
         "local" => (run-script $route.script $p.skill $route.args $timeout)
-        _ => (service-invoke $p.skill $p.cmd ...$p.cmd_rest)
+        _ => (service-client $p.skill $p.cmd ...$p.cmd_rest)
     }
 }

@@ -34,7 +34,7 @@ export def main [--port: int = 8900] {
     # Launch via shell for proper backgrounding + PID capture
     let lib_dir = ($SKILL_DIR | path join "lib")
     let system_dir = ($env.ZENIX_ROOT | path join "system")
-    let handler = ($lib_dir | path join "service-handler.nu")
+    let handler = ($lib_dir | path join "service-server.nu")
     let launch = $"ZENIX_ROOT=($env.ZENIX_ROOT) nohup http-nu :($port) -I ($lib_dir) -I ($system_dir) ($handler) > ($service_config.LOG_FILE) 2>&1 & echo $!"
     let pid = (bash -c $launch | str trim)
 
