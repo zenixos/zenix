@@ -3,20 +3,28 @@
 #
 # If a skill is not listed here, access is allowed by default
 # (development mode). Add explicit rules for production.
+#
+# Rules are OR'd: any matching rule grants access.
+# Within a rule: device AND user must both match.
+# Use "*" as wildcard for either field.
 
 services:
-  # Example: restrict wechat to specific devices/users
-  # wechat:
-  #   port: 8900
-  #   access:
-  #     - device: macbook-pro
-  #       user: zhengyishen@github
-  #     - device: imac
-  #       user: "*"
+  # Restricted: only specific device+user combos
+  wechat:
+    access:
+      - device: macbook-pro
+        user: zhengyishen@github
+      - device: imac
+        user: "*"
 
-  # Example: allow all tailnet users for shared services
-  # yt-transcript:
-  #   port: 8900
-  #   access:
-  #     - device: "*"
-  #       user: "*"
+  # Open: any device, any user on tailnet
+  agent:
+    access:
+      - device: "*"
+        user: "*"
+
+  # Single user only, any device
+  memory:
+    access:
+      - device: "*"
+        user: zhengyishen@github

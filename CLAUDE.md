@@ -8,8 +8,9 @@
 
 ### Function extraction
 
-- Extract when: reused, has side effects worth naming, or genuinely complex
-- Don't extract: one-liners called once, wrappers that just add indirection
+- Extract when a function represents a **single concern** — even if called once. Test: does the name tell you more than the inlined code would?
+- When a function has multiple concerns (parse, auth, execute), extract each so the main flow reads like a table of contents
+- Don't extract: one-liners that are already self-evident (`split row '/'`, `where name == $x | first`)
 - Don't extract just to make `main` shorter — if it scatters a linear flow, it's worse
 
 ### Records
@@ -24,6 +25,14 @@
 - `$x | default $fallback` over `if $x != null { $x } else { $fallback }`
 - `| if $x != null { $in | insert ... } else { $in }` for conditional pipeline transforms
 - But don't force pipeline style when if/else with early return is clearer
+
+### Null-safe access
+
+- `$record.field?` for static keys — returns null if missing
+- `$record | get -o $var` for dynamic keys — `?` syntax does NOT work with variables (`$r.($key)?` is a parse error)
+- `$record.a?.b?.c? | default "fallback"` chains safely through nested records
+- `try { open $file } catch { null }` when file might not exist and that's OK (optional config)
+- `if ($file | path exists) { open $file }` when you want to distinguish missing vs corrupt
 
 ### Gotchas
 
