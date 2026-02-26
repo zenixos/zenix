@@ -22,6 +22,7 @@ for env_yaml in (glob $"($env.ZENIX_ROOT)/*/*/env.yaml") {
 
 use agent
 use hook
+use service
 use watcher
 use work
 use zenix

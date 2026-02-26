@@ -1,2 +1,0 @@
-export ZENIX_SERVICE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-export ZENIX_SERVICE_DATA="$ZENIX_SERVICE_DIR/data"
