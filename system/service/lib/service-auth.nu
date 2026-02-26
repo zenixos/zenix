@@ -1,6 +1,4 @@
-# Two-layer auth: ACL (device+user) → command permission (per-skill users.yaml)
-
-const ACL_FILE = (path self | path dirname | path dirname | path join "config/acl.yaml")
+use service-config.nu
 
 # Identify caller via Tailscale whois (source IP → device + user)
 export def get-identity [source_ip: string] {
@@ -26,46 +24,27 @@ export def get-hostname [] {
     try { ^tailscale status --json | from json | get Self.HostName } catch { hostname | str trim }
 }
 
-# Layer 1: Check device+user ACL for a skill
+# ACL: does this device+user have access to this skill?
 export def check-access [identity: record, skill_name: string] {
-    let services = if ($ACL_FILE | path exists) { (open $ACL_FILE).services? } else { null }
+    if not ($service_config.ACL_FILE | path exists) { return true }
 
-    if $services == null { return { allowed: true, reason: "no_config" } }
-
-    let skill_acl = $services | get -o $skill_name | default null
-    if $skill_acl == null { return { allowed: true, reason: "no_config" } }
-
-    let access_rules = $skill_acl.access? | default []
-    if ($access_rules | is-empty) { return { allowed: true, reason: "no_access_rules" } }
-
-    let matched = $access_rules | any {|rule|
-        let device_match = ($rule.device? | default "*") in ["*" $identity.device]
-        let user_match = ($rule.user? | default "*") in ["*" $identity.user]
-        $device_match and $user_match
-    }
-
-    match $matched {
-        true => { allowed: true, reason: "access_granted" }
-        _ => { allowed: false, reason: "access_denied" }
+    open $service_config.ACL_FILE
+    | get -o services | get -o $skill_name | get -o access
+    | default [{ device: "*", user: "*" }]
+    | any {|rule|
+        let d = ($rule.device? | default "*") in ["*" $identity.device]
+        let u = ($rule.user? | default "*") in ["*" $identity.user]
+        $d and $u
     }
 }
 
-# Layer 2: Check command permission in skill's users.yaml
+# Permission: can this user run this command on this skill?
 export def check-command [user: string, skill_name: string, command: string] {
-    let files = (glob $"($env.ZENIX_ROOT)/*/($skill_name)/config/users.yaml")
-    if ($files | is-empty) { return { allowed: true, reason: "no_users_config" } }
-
-    let users = (open ($files | first)).users? | default {}
-    if ($users | is-empty) { return { allowed: true, reason: "no_users_defined" } }
-
-    let user_config = $users | get -o $user | default null
-    if $user_config == null { return { allowed: false, reason: "user_not_found" } }
-
-    # empty commands list = allow all
-    let allowed_commands = $user_config.commands? | default []
-
-    match (($allowed_commands | is-empty) or ($command in $allowed_commands)) {
-        true => { allowed: true, reason: "command_allowed" }
-        _ => { allowed: false, reason: "command_not_allowed" }
-    }
+    let file = (glob $"($env.ZENIX_ROOT)/*/($skill_name)/config/users.yaml" | first)
+    if $file == null { return true }
+    
+    open $file
+    | get -o users | get -o $user | get -o commands
+    | default ["*"]
+    | any {|c| $c == "*" or $c == $command }
 }

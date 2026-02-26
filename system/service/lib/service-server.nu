@@ -9,37 +9,17 @@ def with-status [status: int] {
     $in | metadata set --merge {"http.response": {status: $status}}
 }
 
-def resolve-route [path: string, skills: list] {
+def parse-route [path: string, skills: list] {
     let parts = ($path | str trim -c '/' | split row '/')
-    if ($parts | length) < 2 {
-        return { error: "invalid_path", message: "Expected /{skill}/{command}", status: 400 }
-    }
-
-    let skill_name = ($parts | first)
-    let command = ($parts | get 1)
-
-    let skill = ($skills | where name == $skill_name | first)
-    if $skill == null {
-        return { error: "skill_not_found", skill: $skill_name, status: 404 }
-    }
-
-    { skill: $skill_name, command: $command }
+    let skill = ($parts | get -o 0)
+    let command = ($parts | get -o 1)
+    if ($skills | where name == $skill | is-empty) { return null }
+    { skill: $skill, command: $command }
 }
 
 def check-auth [req: record, skill_name: string, command: string] {
     let identity = (service-auth get-identity ($req.remote_ip? | default "127.0.0.1"))
-
-    let acl = (service-auth check-access $identity $skill_name)
-    if not $acl.allowed {
-        return { allowed: false, response: { error: "access_denied", reason: $acl.reason, device: $identity.device, user: $identity.user } }
-    }
-
-    let perm = (service-auth check-command $identity.user $skill_name $command)
-    if not $perm.allowed {
-        return { allowed: false, response: { error: "command_not_allowed", reason: $perm.reason, user: $identity.user, command: $command } }
-    }
-
-    { allowed: true }
+    (service-auth check-access $identity $skill_name) and (service-auth check-command $identity.user $skill_name $command)
 }
 
 def execute [skill_name: string, command: string, body: string, hostname: string] {
@@ -58,11 +38,10 @@ def execute [skill_name: string, command: string, body: string, hostname: string
 }
 
 def handle-post [req: record, body: string, skills: list, hostname: string] {
-    let route = (resolve-route $req.path $skills)
-    if $route.error? != null { return ($route | with-status $route.status) }
+    let route = (parse-route $req.path $skills)
+    if $route == null { return ({ error: "not_found" } | with-status 404) }
 
-    let auth = (check-auth $req $route.skill $route.command)
-    if not $auth.allowed { return ($auth.response | with-status 403) }
+    if not (check-auth $req $route.skill $route.command) { return ({ error: "forbidden" } | with-status 403) }
 
     execute $route.skill $route.command $body $hostname
 }
