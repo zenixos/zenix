@@ -13,14 +13,13 @@ def probe-host [host: string] {
 def scan-hosts [hosts: list] {
     $hosts | each {|host|
         let probe = (probe-host $host)
-        if $probe.response == null { return [] }
-        $probe.response | get -o skills | default []
+        $probe.response?.skills? | default []
         | each {|skill| {
             host: $host, skill: $skill.name
-            mode: ($skill | get -o mode | default "fastest")
+            mode: ($skill.mode? | default "fastest")
             latency_ms: $probe.latency_ms
-            accounts: ($skill | get -o accounts)
-            commands: ($skill | get -o commands | default {})
+            accounts: $skill.accounts?
+            commands: ($skill.commands? | default {})
         }}
     } | flatten
 }
@@ -39,10 +38,9 @@ def build-services [entries: list] {
 }
 
 def get-peers [] {
-    let ts = (^tailscale status --json | from json)
-    let self_host = ($ts | get Self.HostName)
-    let peer_hosts = try { $ts.Peer | values | where Online == true | get HostName } catch { [] }
-    [$self_host] | append $peer_hosts
+    ^tailscale status --json | from json
+    | get -o Peer | default {} | values
+    | where Online == true | get HostName
 }
 
 export def refresh-cache [] {

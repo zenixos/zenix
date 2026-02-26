@@ -11,8 +11,7 @@ def ensure-index [] {
 export def add [display_id: string, session_id: string, framework: string, project: string] {
     ensure-index
     let updated = (date now | format date "%Y-%m-%d %H:%M")
-    ([$display_id $session_id $framework $project "" $updated] | str join "\t")
-    + "\n" | save --append $agent_config.INDEX_FILE
+    ([$display_id $session_id $framework $project "" $updated] | str join "\t") + "\n" | save --append $agent_config.INDEX_FILE
 }
 
 export def lookup [display_id: string] {

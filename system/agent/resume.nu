@@ -7,11 +7,11 @@ use ./lib/claude-api.nu
 use ./lib/yaml-session.nu
 
 # Try reattach to running zmx session, fall back to normal launch
-def try-reattach [s: record, id: string, prompt?: string, mode?: string] {
+def try-reattach [s: record, id: string, prompt?: string, mode?: string, model?: string] {
     let running = try { zmx list --short | lines } catch { [] }
     match ($id in $running) {
         true => (exec zmx attach $id)
-        _ => (normal-launch $s $id $prompt $mode)
+        _ => (normal-launch $s $id $prompt $mode $model)
     }
 }
 
@@ -23,11 +23,11 @@ def yaml-launch [s: record, prompt: string] {
 }
 
 # Resume via CLI with zmx
-def normal-launch [s: record, id: string, prompt?: string, mode?: string] {
+def normal-launch [s: record, id: string, prompt?: string, mode?: string, model?: string] {
     let ctx = (agent-provider load --framework $s.framework)
     let vals = ({ resume: $s.session_id }
         | if $prompt != null { $in | insert prompt $prompt } else { $in })
-    let args = (agent-provider build-args $ctx $vals --mode $mode)
+    let args = (agent-provider build-args $ctx $vals --mode $mode --model $model)
     exec zmx attach $id $ctx.command ...$args
 }
 
@@ -37,6 +37,7 @@ export def main [
     prompt?: string           # prompt to send
     --yaml(-y)                # resume via YAML + direct API
     --mode(-m): string        # mode override
+    --model: string           # model override
 ] {
     let s = (agent-session lookup $id)
     if $s.project != "" and ($s.project | path exists) { cd $s.project }
@@ -48,7 +49,7 @@ export def main [
 
     match [$yaml (which zmx | is-not-empty)] {
         [true _] => (yaml-launch $s $prompt)
-        [false true] if $mode == null => (try-reattach $s $id $prompt $mode)
-        _ => (normal-launch $s $id $prompt $mode)
+        [false true] if $mode == null and $model == null => (try-reattach $s $id $prompt $mode $model)
+        _ => (normal-launch $s $id $prompt $mode $model)
     }
 }

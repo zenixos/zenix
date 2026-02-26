@@ -6,14 +6,12 @@ use ./lib/agent-session.nu
 
 # Start or resume agent session
 export def main [
-    prompt?: string           # prompt to send (omit for interactive)
+    prompt: string = ""       # prompt to send (omit for interactive)
     --mode(-m): string        # mode preset (bypass, auto, once, readonly)
     --model: string           # model alias (opus, sonnet, haiku)
     --framework: string       # framework name (default: from config)
     --system-prompt: string   # prepend to system prompt
 ] {
-    if $prompt == null { exec claude }
-
     let ctx = (agent-provider load --framework $framework)
 
     let session_id = (uuidgen | str trim | str downcase)
@@ -34,9 +32,7 @@ export def main [
     let add_dir = ($env.HOME | path join ".workspace")
     let sys_prompt = match $system_prompt { null => $context, _ => $"($context)\n\n($system_prompt)" }
 
-    let vals = ({ session_id: $session_id, add_dir: $add_dir, system_prompt: $sys_prompt, prompt: $prompt }
-        | match $model { null => $in, _ => ($in | insert model (agent-provider resolve-model $ctx $model)) })
-
-    let args = (agent-provider build-args $ctx $vals --mode $mode)
+    let vals = { session_id: $session_id, add_dir: $add_dir, system_prompt: $sys_prompt, prompt: $prompt }
+    let args = (agent-provider build-args $ctx $vals --mode $mode --model $model)
     exec zmx attach $display_id $ctx.command ...$args
 }

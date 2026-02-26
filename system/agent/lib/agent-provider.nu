@@ -30,12 +30,18 @@ def expand-flag [template: string, val: string] {
 
 # Build CLI args from a vals record
 # Keys match flag template keys in provider.yaml
-export def build-args [ctx: record, vals: record, --mode: string] {
+export def build-args [ctx: record, vals: record, --mode: string, --model: string] {
+    let vals_with_model = if $model != null {
+        $vals | insert model (resolve-model $ctx $model)
+    } else {
+        $vals
+    }
+
     let resolved_mode = $mode | default $ctx.default_mode
     let mode_flags = ($ctx.modes | get $resolved_mode | split row " ")
 
-    let extra = ($vals | columns | each {|key|
-        let val = ($vals | get $key)
+    let extra = ($vals_with_model | columns | each {|key|
+        let val = ($vals_with_model | get $key)
         let template = ($ctx.flags | get -o $key | default "")
         match [$template $key] {
             [$t _] if $t != "" => (expand-flag $t $val)
