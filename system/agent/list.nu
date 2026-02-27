@@ -8,7 +8,7 @@ use ./resume.nu
 # ── Data ──
 
 def first-line [text: string] {
-    $text | lines | first | str substring 0..60
+    $text | lines | first | default "" | str substring 0..60
 }
 
 def load-sessions [] {

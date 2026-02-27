@@ -4,7 +4,6 @@
 use ./list.nu
 use lib/timeout.nu
 use hook/lib/hook-runner.nu
-use service/lib/service-client.nu
 
 def parse-args [args: list] {
     let args = ($args | where {|a| $a != ""})
@@ -66,6 +65,28 @@ export def --wrapped main [--timeout: duration, ...args] {
 
     match $route.type {
         "local" => (run-script $route.script $p.skill $route.args $timeout)
-        _ => (service-client $p.skill $p.cmd ...$p.cmd_rest)
+        _ => {
+            # Remote execution via mesh daemon
+            let alive = (try { http get "http://localhost:5001/health" | from json } catch { null })
+            if $alive == null {
+                print -e $"Skill '($p.skill)' not found locally and mesh daemon not running"
+                print -e "Start mesh: zenix mesh start"
+                exit 1
+            }
+
+            let result = (try {
+                http post --content-type application/json "http://localhost:5001/execute"
+                    {skill: $p.skill, command: $p.cmd, args: $p.cmd_rest}
+            } catch {|e|
+                print -e $"Mesh execution failed: ($e.msg)"
+                exit 1
+            })
+
+            if ($result | get -o stdout) != null { print ($result | get stdout) }
+            else if ($result | get -o stderr) != null {
+                print -e ($result | get stderr)
+                exit ($result | get -o exit_code | default 1)
+            }
+        }
     }
 }

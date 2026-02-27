@@ -3,7 +3,6 @@
 !/data/.gitkeep
 
 /tmp/
-/.tmp/
 
 # === Secrets ===
 .env
@@ -28,3 +27,7 @@ pretrained_models/
 
 # === Config (ignored entirely) ===
 /.claude/
+
+# === Plugins (each has its own repo) ===
+/plugin/**
+!/plugin/.gitkeep
