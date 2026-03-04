@@ -64,7 +64,6 @@ export def sync [] {
     }
 
     let scanned = ($config.frameworks
-        | reject default
         | transpose name fw
         | where {|r| $r.fw | get -o session_dir | is-not-empty }
         | each {|r| scan-framework $r.name $r.fw $existing_map }

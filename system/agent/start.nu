@@ -16,12 +16,19 @@ export def main [
 
     # Read from hook env vars, fallback to minimal defaults
     let session_id = ($env.session_id? | default (uuidgen | str trim | str downcase))
-    let display_id = ($env.display_id? | default $"($ctx.fw.prefix)-($session_id | str substring 0..7)")
+    let display_id = $"($ctx.fw.prefix)-($session_id | str substring 0..7)"
     let project = ($env.project? | default (try { git rev-parse --show-toplevel | str trim } catch { pwd }))
-    let add_dir = ($env.add_dir?)
-    let system_context = ($env.system_context?)
+    let add_dir = ($env.add_dir? | default ($env.HOME | path join ".workspace"))
+    let workspace = ($add_dir | path join $display_id)
     
+    mkdir $workspace
     agent-session add $display_id $session_id $ctx.fw_name $project
+
+    let system_context = $"# Session Info
+display_id: ($display_id)
+session_id: ($session_id)
+workspace: ($workspace)
+project: ($project)"
 
     let sys_prompt = [$system_context $system_prompt] | compact | str join "\n\n"
 

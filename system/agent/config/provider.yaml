@@ -1,7 +1,7 @@
 # Provider Configuration
 
 # Default framework
-framework: claude-code
+framework: opencode
 
 # Providers — endpoint + auth
 providers:
@@ -9,18 +9,28 @@ providers:
     endpoint: https://api.anthropic.com/v1/messages
     api_key_env: ANTHROPIC_API_KEY
     oauth_key_env: ANTHROPIC_TOKEN
+  google:
+    endpoint: https://generativelanguage.googleapis.com/v1beta/models
+    api_key_env: GEMINI_API_KEY
 
-# Models — provider reference + model ID
+# Models — alias to provider + id, with framework-specific overrides
 models:
   opus:
     provider: anthropic
     id: claude-opus-4-5
+    opencode: anthropic/claude-opus-4-5
   sonnet:
     provider: anthropic
     id: claude-sonnet-4-5-20250929
+    opencode: anthropic/claude-sonnet-4-5-20250929
   haiku:
     provider: anthropic
     id: claude-haiku-4-5-20251001
+    opencode: anthropic/claude-haiku-4-5-20251001
+  gemini-flash:
+    provider: google
+    id: gemini-2.5-flash-preview-05-20
+    opencode: google/gemini-2.5-flash-preview-05-20
 
 # Frameworks — command + modes + flags
 frameworks:
@@ -42,3 +52,34 @@ frameworks:
       resume: --resume
       model: --model
       system_prompt: --append-system-prompt
+
+  opencode:
+    command: opencode
+    prefix: oc
+    defaults:
+      mode: auto
+      model: opus
+    modes:
+      auto: ""
+      once: run
+    flags:
+      session_id: --session
+      resume: --session
+      model: --model
+      prompt: --prompt
+
+  gemini:
+    command: gemini
+    prefix: gc
+    defaults:
+      mode: yolo
+      model: gemini-flash
+    modes:
+      yolo: --yolo
+      auto: --approval-mode auto_edit
+      plan: --approval-mode plan
+      once: --prompt
+    flags:
+      resume: --resume
+      add_dir: --include-directories
+      model: --model
