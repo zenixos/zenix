@@ -29,20 +29,20 @@ def resolve-route [skill_dir: string, cmd: string, rest: list, cmd_rest: list] {
 }
 
 def run-script [script: string, skill: string, args: list, timeout_dur: any] {
-    hook-runner "SkillStart" $skill
+    let hook_env = (hook-runner "SkillStart" $skill)
 
     let root = $env.ZENIX_ROOT
     let lib_paths = [$root $"($root)/system" $"($root)/plugin"] | str join (char record_sep)
 
     let result = if $timeout_dur == null {
         try {
-            nu -I $lib_paths $script ...$args
+            with-env $hook_env { nu -I $lib_paths $script ...$args }
             { ok: true }
         } catch {|e|
             { ok: false, value: ($e.msg | default "") }
         }
     } else {
-        let r = (timeout $timeout_dur { nu -I $lib_paths $script ...$args })
+        let r = (with-env $hook_env { timeout $timeout_dur { nu -I $lib_paths $script ...$args } })
         if $r.ok { print -r ($r.value | default "") }
         $r
     }

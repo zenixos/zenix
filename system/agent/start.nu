@@ -14,25 +14,21 @@ export def main [
 ] {
     let ctx = (agent-provider load --framework $framework)
 
-    let session_id = (uuidgen | str trim | str downcase)
-    let display_id = $"($ctx.prefix)-($session_id | str substring 0..7)"
-    let workspace = ($env.HOME | path join $".workspace/($display_id)")
-    let project = (try { git rev-parse --show-toplevel | str trim } catch { pwd })
-    mkdir $workspace
+    # Read from hook env vars, fallback to minimal defaults
+    let session_id = ($env.session_id? | default (uuidgen | str trim | str downcase))
+    let display_id = ($env.display_id? | default $"($ctx.prefix)-($session_id | str substring 0..7)")
+    let project = ($env.project? | default (try { git rev-parse --show-toplevel | str trim } catch { pwd }))
+    let add_dir = ($env.add_dir?)
+    let system_context = ($env.system_context?)
+    
     agent-session add $display_id $session_id $ctx.fw_name $project
 
-    let context = ([
-        "# Session Info"
-        $"display_id: ($display_id)"
-        $"session_id: ($session_id)"
-        $"workspace: ($workspace)"
-        $"project: ($project)"
-    ] | str join "\n")
+    let sys_prompt = [$system_context $system_prompt] | compact | str join "\n\n"
 
-    let add_dir = ($env.HOME | path join ".workspace")
-    let sys_prompt = match $system_prompt { null => $context, _ => $"($context)\n\n($system_prompt)" }
-
-    let vals = { session_id: $session_id, add_dir: $add_dir, system_prompt: $sys_prompt, prompt: $prompt }
+    let vals = ({ session_id: $session_id, prompt: $prompt }
+        | if $add_dir != null { $in | insert add_dir $add_dir } else { $in }
+        | if ($sys_prompt | is-not-empty) { $in | insert system_prompt $sys_prompt } else { $in })
+    
     let args = (agent-provider build-args $ctx $vals --mode $mode --model $model)
     exec zmx attach $display_id $ctx.command ...$args
 }
