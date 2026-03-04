@@ -4,6 +4,7 @@ const SKILL_DIR = (path self | path dirname)
 # Agent launcher with modes and session management.
 export def main [] { help show agent $SKILL_DIR }
 
+export use api.nu
 export use list.nu
 export use resume.nu
 export use start.nu

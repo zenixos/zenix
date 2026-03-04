@@ -67,17 +67,6 @@ def gen-mod [skill_dir: string, skill_name: string] {
     | save -f ($skill_dir | path join "mod.nu")
 }
 
-def gen-env [skill_names: list<string>] {
-    let env_file = ($env.ZENIX_ROOT | path join "env.nu")
-    let lines = (open $env_file --raw | lines)
-    let above = ($lines | reverse
-        | skip while {|l| ($l | str starts-with "use ") or ($l | is-empty) }
-        | reverse)
-    let use_lines = ($skill_names | each {|s| $"use ($s)" })
-    ($above | append "" | append $use_lines | append "" | str join "\n")
-    | save -f $env_file
-}
-
 # ── Verification (pure) ──
 
 def load-scope [] {
@@ -133,7 +122,6 @@ export def main [] {
 
     sync-data-links $all_skills
     $nu_skills | each {|s| gen-mod $s.dir $s.name }
-    gen-env ($nu_skills | get name)
 
     let scope = (load-scope)
     let reports = ($nu_skills | each {|s| verify-skill $s $scope })
