@@ -6,8 +6,9 @@ use ./agent-provider.nu
 export def main [--model: string]: list -> string {
     let messages = $in
     let ctx = (agent-provider load)
-    let model_id = $model | default (agent-provider resolve-model $ctx $ctx.default_model)
-    let provider_name = ($ctx.models | get $ctx.default_model | get provider)
+    let default_model = $ctx.fw.defaults.model
+    let model_id = $model | default ($ctx.config.models | get $default_model | get id)
+    let provider_name = ($ctx.config.models | get $default_model | get provider)
     let provider = ($ctx.config.providers | get $provider_name)
     let url = $provider.endpoint
 

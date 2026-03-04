@@ -28,7 +28,7 @@ def normal-launch [s: record, id: string, prompt?: string, mode?: string, model?
     let vals = ({ resume: $s.session_id }
         | if $prompt != null { $in | insert prompt $prompt } else { $in })
     let args = (agent-provider build-args $ctx $vals --mode $mode --model $model)
-    exec zmx attach $id $ctx.command ...$args
+    exec zmx attach $id $ctx.fw.command ...$args
 }
 
 # Resume an existing session

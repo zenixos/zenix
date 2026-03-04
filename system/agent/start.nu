@@ -16,7 +16,7 @@ export def main [
 
     # Read from hook env vars, fallback to minimal defaults
     let session_id = ($env.session_id? | default (uuidgen | str trim | str downcase))
-    let display_id = ($env.display_id? | default $"($ctx.prefix)-($session_id | str substring 0..7)")
+    let display_id = ($env.display_id? | default $"($ctx.fw.prefix)-($session_id | str substring 0..7)")
     let project = ($env.project? | default (try { git rev-parse --show-toplevel | str trim } catch { pwd }))
     let add_dir = ($env.add_dir?)
     let system_context = ($env.system_context?)
@@ -30,5 +30,5 @@ export def main [
         | if ($sys_prompt | is-not-empty) { $in | insert system_prompt $sys_prompt } else { $in })
     
     let args = (agent-provider build-args $ctx $vals --mode $mode --model $model)
-    exec zmx attach $display_id $ctx.command ...$args
+    exec zmx attach $display_id $ctx.fw.command ...$args
 }
