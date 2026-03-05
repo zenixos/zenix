@@ -13,18 +13,6 @@ def format-line [r: record] {
     $"($marker) (style highlight $r.display_id) ($date) ($title)"
 }
 
-def kill-stale [sessions: list] {
-    if (which zmx | is-empty) { return }
-    let cutoff = (date now) - 24hr
-
-    $sessions
-    | where {|s| $s.status == "run" and ($s.updated | is-not-empty) and (($s.updated | into datetime) < $cutoff) }
-    | each {|s|
-        print -e $"killing stale: ($s.display_id)"
-        try { zmx kill $s.display_id } catch { }
-    }
-}
-
 # Interactive session picker via fzf
 export def main [] {
     let sessions = (list)
@@ -32,8 +20,6 @@ export def main [] {
         print -e "No sessions found."
         return
     }
-
-    kill-stale $sessions
 
     let count = ($sessions | length)
     let selected = ($sessions

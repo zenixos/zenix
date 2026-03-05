@@ -5,6 +5,7 @@ const SKILL_DIR = (path self | path dirname)
 export def main [] { help show agent $SKILL_DIR }
 
 export use api.nu
+export use kill.nu
 export use list.nu
 export use pick.nu
 export use resume.nu
