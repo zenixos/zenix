@@ -18,10 +18,9 @@ for env_yaml in (glob $"($env.ZENIX_ROOT)/*/*/env.yaml") {
 }
 
 use zenix
-
-# Skill aliases
-alias agent = zenix run agent
-alias hook = zenix run hook
-alias service = zenix run service
-alias watcher = zenix run watcher
-alias work = zenix run work
+use mesh
+use work
+use agent
+use hook
+use service
+use watcher

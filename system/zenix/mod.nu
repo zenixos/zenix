@@ -5,5 +5,4 @@ const SKILL_DIR = (path self | path dirname)
 export def main [] { help show zenix $SKILL_DIR }
 
 export use list.nu
-export use run.nu
 export use sync.nu

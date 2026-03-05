@@ -74,6 +74,27 @@ def verify-skill [skill: record, scope: list] {
     { name: $skill.name, status: $status, commands: $commands }
 }
 
+# ── Use Statements ──
+
+def sync-use-statements [skills: list] {
+    let env_file = ($env.ZENIX_ROOT | path join "env.nu")
+    let content = (open $env_file --raw)
+    
+    # Find "use zenix" line and keep everything before and including it
+    let lines = ($content | lines)
+    let zenix_idx = ($lines | enumerate | where item == "use zenix" | get -o 0.index)
+    if $zenix_idx == null { return }
+    
+    let before_lines = ($lines | take ($zenix_idx + 1))
+    
+    # Generate use statements for nu skills (excluding zenix itself)
+    let use_lines = ($skills 
+        | where has_mod and name != "zenix"
+        | each {|s| $"use ($s.name)" })
+    
+    ($before_lines | append $use_lines | append "" | str join "\n") | save -f $env_file
+}
+
 # ── Rendering ──
 
 def render-results [reports: list] {
@@ -99,6 +120,7 @@ export def main [] {
 
     sync-data-links $all_skills
     $nu_skills | each {|s| gen-mod $s }
+    sync-use-statements $nu_skills
 
     let scope = (load-scope)
     let reports = ($nu_skills | each {|s| verify-skill $s $scope })

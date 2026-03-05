@@ -25,7 +25,8 @@ def resolve-skills [meta: record] {
         "all" => (try { zenix list | to text } catch { "" })
         _ => {
             let filters = (frontmatter get-list $meta "skills")
-            try { zenix list ...$filters | to text } catch { "" }
+            let all = (try { zenix list } catch { [] })
+            $all | where name in $filters | to text
         }
     }
 }
