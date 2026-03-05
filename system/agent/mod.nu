@@ -6,6 +6,7 @@ export def main [] { help show agent $SKILL_DIR }
 
 export use api.nu
 export use list.nu
+export use pick.nu
 export use resume.nu
 export use start.nu
 export use template.nu
