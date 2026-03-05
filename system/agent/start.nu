@@ -23,6 +23,9 @@ export def main [
     
     mkdir $workspace
     agent-session add $display_id $session_id $ctx.fw_name $project
+    
+    # cd to workspace so opencode records it as directory (for session matching)
+    cd $workspace
 
     let system_context = $"# Session Info
 display_id: ($display_id)

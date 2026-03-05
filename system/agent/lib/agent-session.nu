@@ -34,7 +34,7 @@ def resolve-meta [existing_map: record, session_id: string, jsonl_path: string, 
     }
 }
 
-# Scan a single framework's session dir
+# Scan a single framework's session dir (for claude-code style jsonl)
 def scan-framework [fw_name: string, fw: record, existing_map: record] {
     let prefix = $fw.prefix
     let session_dir = ($fw.session_dir | path expand)
@@ -47,6 +47,41 @@ def scan-framework [fw_name: string, fw: record, existing_map: record] {
         let file_mtime = (ls $jsonl_path | first | get modified | format date "%Y-%m-%d %H:%M")
         let meta = (resolve-meta $existing_map $session_id $jsonl_path $file_mtime)
         { display_id: $display_id, session_id: $session_id, framework: $fw_name, project: $meta.project, title: $meta.title, updated: $file_mtime }
+    }
+}
+
+# Scan opencode sessions from SQLite
+def scan-opencode [prefix: string] {
+    let db = ($env.HOME | path join ".local/share/opencode/opencode.db")
+    if not ($db | path exists) { return [] }
+
+    let query = "SELECT s.id, s.title, s.directory, datetime(s.time_updated/1000, 'unixepoch', 'localtime') as updated FROM session s ORDER BY s.time_updated DESC"
+    let rows = (sqlite3 $db $query | lines | where {|l| $l | is-not-empty })
+    
+    # Pattern to match workspace directories like ~/.workspace/oc-51eaf811
+    let workspace_pattern = $"($prefix)-"
+    
+    $rows | each {|row|
+        let parts = ($row | split column "|" id title directory updated | first)
+        let session_id = $parts.id
+        let dir_base = ($parts.directory | path basename)
+        
+        # If directory matches our workspace pattern (oc-xxxxx), use it as display_id
+        # Otherwise fall back to generating from session_id
+        let display_id = if ($dir_base | str starts-with $workspace_pattern) {
+            $dir_base
+        } else {
+            $"($prefix)-($session_id | str substring 4..11)"
+        }
+        
+        { 
+            display_id: $display_id
+            session_id: $session_id
+            framework: "opencode"
+            project: $parts.directory
+            title: $parts.title
+            updated: $parts.updated
+        }
     }
 }
 
@@ -63,11 +98,21 @@ export def sync [] {
         _ => ({})
     }
 
-    let scanned = ($config.frameworks
+    # Scan jsonl-based frameworks (claude-code)
+    let jsonl_scanned = ($config.frameworks
         | transpose name fw
         | where {|r| $r.fw | get -o session_dir | is-not-empty }
         | each {|r| scan-framework $r.name $r.fw $existing_map }
         | flatten)
+    
+    # Scan opencode from SQLite
+    let oc_fw = ($config.frameworks | get -o opencode)
+    let oc_scanned = match $oc_fw {
+        null => []
+        _ => (scan-opencode ($oc_fw | get -o prefix | default "oc"))
+    }
+
+    let scanned = ($jsonl_scanned | append $oc_scanned)
 
     let merged = ($existing | append $scanned
         | reverse | uniq-by display_id | sort-by display_id)
