@@ -1,5 +1,6 @@
 #!/usr/bin/env nu
 # description: List agent sessions
+# output: nuon
 
 use ./lib/agent-config.nu
 use ./lib/agent-session.nu

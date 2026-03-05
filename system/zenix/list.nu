@@ -1,5 +1,6 @@
 #!/usr/bin/env nu
 # description: List available skills
+# output: nuon
 
 use ./lib/skill-discover.nu
 

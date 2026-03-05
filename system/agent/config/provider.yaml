@@ -63,7 +63,6 @@ frameworks:
       auto: ""
       once: run
     flags:
-      session_id: --session
       resume: --session
       model: --model
       prompt: --prompt
