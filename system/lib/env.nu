@@ -25,3 +25,4 @@ use work
 # Interactive command aliases
 alias ws = work status -i
 alias as = agent sessions -i
+alias al = agent launch -i

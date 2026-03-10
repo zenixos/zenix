@@ -14,7 +14,7 @@ export def show [skill_name: string, skill_dir: string] {
                 | where {|l| $l | str starts-with "# description:" }
                 | first | default ""
                 | str replace "# description:" "" | str trim)
-            let has_interactive = ($content | str contains "--interactive (-i)")
+            let has_interactive = ($content =~ '--interactive\s*\(-i\)')
             { category: "commands", name: $"($skill_name) ($name)", description: $desc, cmd: $name, interactive: $has_interactive }
         }
     )
