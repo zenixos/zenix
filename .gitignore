@@ -7,10 +7,11 @@
 
 /tmp/
 
-# === Markdown files (ignore all except symlinks) ===
+# === Markdown files (ignore all except symlinks and README) ===
 /*.md
 !/AGENT.md
 !/CLAUDE.md
+!/README.md
 
 # === Secrets ===
 .env
