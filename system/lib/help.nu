@@ -28,7 +28,7 @@ export def show [skill_name: string, skill_dir: string] {
 }
 
 # Show aliases section: existing ones first, then suggestions
-def show-aliases [skill_name: string, interactive_cmds: list] {
+def show-aliases [skill_name: string, interactive_cmds?: list] {
     if ($interactive_cmds | is-empty) { return }
     
     # Get existing aliases from scope
