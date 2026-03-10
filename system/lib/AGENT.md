@@ -112,3 +112,32 @@ Each agent session has **one workspace**: `~/.workspace/[session-id]`
 - All commands default to **data output** (pipeable, scriptable)
 - `-i` flag for **interactive/TUI mode** (fzf pickers, etc.)
 - Two-letter aliases in `env.yaml` for common interactive commands (e.g., `ws` → `work status -i`)
+
+### Optional Parameter Pattern
+
+When null/empty/invalid all mean "skip gracefully", use optional params and let the function handle validation internally:
+
+```nushell
+# Good: caller passes data without guarding
+export def forget [session_id?: string] {
+    let id = $session_id | default ""
+    if $id == "" { return }
+    # ... do work
+}
+
+# Caller code is clean
+forget $maybe_null_id
+```
+
+Instead of forcing callers to guard:
+
+```nushell
+# Bad: caller must check before calling
+if $session_id != null { forget $session_id }
+```
+
+---
+
+## jj Diff
+
+Use `jj diff --git` for clear unified diffs (default jj diff format can be hard to read).

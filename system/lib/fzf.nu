@@ -37,9 +37,9 @@ def build-search-binds [extra_keys: list<string>] {
 }
 
 # Convert bind records to fzf args
-# [{key: "l", cmd: "execute(...)"}] → ["--bind", "l:execute(...)"]
+# [{key: "l", cmd: "execute(...)"}] → ["--bind=l:execute(...)"]
 def build-bind-args [binds: list<record>] {
-    $binds | each { |b| ["--bind", $"($b.key):($b.cmd)"] } | flatten
+    $binds | each { |b| $"--bind=($b.key):($b.cmd)" }
 }
 
 # ══════════════════════════════════════════════════════════════
@@ -93,7 +93,7 @@ export def picker [
     # Custom binds
     $args = $args | append $custom_binds
     
-    $in | fzf ...$args
+    $in | fzf ...$args | str trim
 }
 
 # ══════════════════════════════════════════════════════════════
