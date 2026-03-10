@@ -106,3 +106,9 @@ Each agent session has **one workspace**: `~/.workspace/[session-id]`
 - **Raw data table** for query results that users might pipe/filter (`hook list`, `zenix list`)
 - **Styled catalog** (`lib/style.nu`) for human-only reports (`help`, `zenix sync`)
 - Rule: if you'd write `| where` after it, raw data. One-shot display, style it.
+
+### Interactive Commands
+
+- All commands default to **data output** (pipeable, scriptable)
+- `-i` flag for **interactive/TUI mode** (fzf pickers, etc.)
+- Two-letter aliases in `env.yaml` for common interactive commands (e.g., `ws` → `work status -i`)

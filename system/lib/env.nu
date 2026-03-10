@@ -21,3 +21,6 @@ use plugin
 use agent
 use watcher
 use work
+
+# Interactive command aliases
+alias ws = work status -i
