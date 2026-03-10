@@ -19,6 +19,7 @@ export def header [text: string] { $"(ansi yellow_bold)[($text)](ansi reset)" }
 export def dim [text: string] { $"(ansi grey)($text)(ansi reset)" }
 export def highlight [text: string] { $"(ansi cyan)($text)(ansi reset)" }
 export def accent [text: string] { $"(ansi magenta)($text)(ansi reset)" }
+export def category [text: string] { $"(ansi cyan_bold)($text)(ansi reset)" }
 
 # ── Renderer ──
 

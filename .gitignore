@@ -31,3 +31,13 @@ pretrained_models/
 # === Plugins (each has its own repo) ===
 /plugin/**
 !/plugin/.gitkeep
+
+# === System skills (each has its own repo) ===
+/system/agent/
+/system/mark/
+/system/memory/
+/system/plugin/
+/system/watcher/
+/system/work/
+/system/hook/
+/system/service/
