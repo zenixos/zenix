@@ -1,6 +1,6 @@
 # Show available subcommands for a skill
 
-use ./style.nu
+use style.nu
 
 export def show [skill_name: string, skill_dir: string] {
     let cmds = (

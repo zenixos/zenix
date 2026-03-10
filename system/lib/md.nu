@@ -11,7 +11,7 @@
 #   use lib/md.nu
 #   let doc = (md parse $path)
 
-use ./frontmatter.nu
+use frontmatter.nu
 
 # Extract body content after YAML frontmatter
 def extract-body [raw: string] {
