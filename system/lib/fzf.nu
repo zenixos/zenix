@@ -55,6 +55,7 @@ export def picker [
     --preview-window: string      # Preview window config (default: up:85%)
     --read0                       # Null-separated input
     --ansi                        # Enable ansi colors
+    --nth: string                 # Field to match (e.g., "4.." for 4th field onwards)
 ] {
     # Extract custom keys for unbind
     let extra_keys = if ($keys | is-empty) { [] } else { extract-keys $keys }
@@ -87,6 +88,7 @@ export def picker [
     $args = $args | append $"--preview-window=($pw)"
     if $read0 { $args = $args | append "--read0" }
     if $ansi { $args = $args | append "--ansi" }
+    if $nth != null { $args = $args | append $"--nth=($nth)" }
     
     # Custom binds
     $args = $args | append $custom_binds
