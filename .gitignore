@@ -2,7 +2,15 @@
 /data/**
 !/data/.gitkeep
 
+/plugin/**
+!/plugin/.gitkeep
+
 /tmp/
+
+# === Markdown files (ignore all except symlinks) ===
+/*.md
+!/AGENT.md
+!/CLAUDE.md
 
 # === Secrets ===
 .env
@@ -27,10 +35,6 @@ pretrained_models/
 
 # === Config (ignored entirely) ===
 /.claude/
-
-# === Plugins (each has its own repo) ===
-/plugin/**
-!/plugin/.gitkeep
 
 # === System skills (each has its own repo) ===
 /system/agent/
