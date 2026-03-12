@@ -1,29 +1,14 @@
 # Zenix
 
-Autonomous agent for high-stake decision-makers — not just a coding agent.
-
-Handles: research, writing, scheduling, browsing, code, and anything else.
+Autonomous agent for high-stake decision-makers.
 
 ## Quick Setup
 
-To install Zenix automatically, run:
-
 ```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/zenixos/zenix/main/setup)"
+curl -fsSL https://raw.githubusercontent.com/zenixos/zenix/main/setup | bash
 ```
 
-Alternatively, for manual installation:
-
-```bash
-# Clone
-git clone <repo> ~/zenix
-cd ~/zenix
-
-# Setup (handles Homebrew, Nushell, Jujutsu, and configs)
-./setup
-```
-
-
-The script will handle system dependencies via `Brewfile`, create symlinks (`~/zenix`, `~/zenix_lib`), and update your shell configurations.
-
-
+## Features
+- **Nushell-Native**: Built from the ground up for the structured data shell.
+- **Jujutsu Versioning**: Deep integration with `jj` for safe, atomic work tracking.
+- **Plugin Architecture**: Easily extensible skills and agents.
