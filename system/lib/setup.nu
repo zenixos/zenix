@@ -1,6 +1,8 @@
 # Zenix Nushell Initializer
 # Handles Nushell-internal configuration and plugin discovery.
-# This is called by install.sh after system dependencies are met.
+# This is called by setup after system dependencies are met.
+
+use ~/zenix_lib/vcs.nu
 
 def main [] {
     let root = (path self | path dirname | path dirname | path dirname)
@@ -32,9 +34,29 @@ def main [] {
         print $"Created and configured Zenix in ($new_env)"
     }
 
-    # 2. Plugin Discovery & Initialization
+    # 2. Bootstrapping Core Plugins
+    # We ensure essential plugins are installed and tracked.
+    print "Bootstrapping core plugins..."
+    let core_plugins = [
+        { name: "work", url: "https://github.com/zenixos/plugin-work.git" }
+        { name: "agent", url: "https://github.com/zenixos/plugin-agent.git" }
+    ]
+
+    for p in $core_plugins {
+        let target = ($root | path join "system" "plugin" $p.name)
+        if not ($target | path exists) {
+            try {
+                vcs clone $p.url $target
+                vcs ignore-path $root $target
+            } catch { |err|
+                print $"Warning: Failed to bootstrap ($p.name): ($err.msg)"
+            }
+        }
+    }
+
+    # 3. Plugin Discovery & Initialization
     # Runs init.nu for any plugins that require custom setup.
-    for plugin_init in (glob $"($root)/plugin/*/init.nu") {
+    for plugin_init in (glob $"($root)/system/plugin/*/init.nu") {
         print $"Initializing plugin: ($plugin_init | path dirname | path basename)"
         nu $plugin_init
     }

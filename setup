@@ -6,15 +6,16 @@ set -e
 
 echo "--- Zenix Installer ---"
 
-# 1. Install Homebrew if missing
-if ! command -v brew &> /dev/null; then
+# 1. Install dependencies if missing
+export HOMEBREW_NO_AUTO_UPDATE=1
+
+if ! which brew &> /dev/null; then
     echo "Homebrew not found. Installing..."
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 fi
 
-# 2. Install dependencies via Brewfile
-if [ -f "Brewfile" ]; then
-    echo "Installing system dependencies via Brewfile..."
+if ! which nu &> /dev/null || ! which jj &> /dev/null || ! which fzf &> /dev/null; then
+    echo "Installing missing system dependencies via Brewfile..."
     brew bundle --file=Brewfile
 fi
 
@@ -22,8 +23,6 @@ fi
 ROOT_DIR=$(pwd)
 ln -sf "$ROOT_DIR/system/lib" "$HOME/zenix_lib"
 echo "Symlink created: ~/zenix_lib -> $ROOT_DIR/system/lib"
-
-
 
 # 4. Configure Zsh (Local first, then global)
 ZSH_SHIM="source ~/zenix_lib/env.sh"

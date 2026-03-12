@@ -5,7 +5,12 @@ Autonomous agent for high-stake decision-makers.
 ## Quick Setup
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/zenixos/zenix/main/setup | bash
+# Clone
+gh repo clone zenixos/zenix ~/zenix
+cd ~/zenix
+
+# Setup
+./setup
 ```
 
 ## Features
