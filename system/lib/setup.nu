@@ -42,7 +42,7 @@ def main [] {
 
     for p in $core_plugins {
         let target = ($ZENIX_ROOT | path join "system" "plugin" $p)
-        let url = $"https://github.com/($gh_org)/plugin-($p).git"
+        let url = $"https://github.com/($gh_org)/($p).git"
         
         if not ($target | path exists) {
             try {
