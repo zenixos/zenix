@@ -1,7 +1,4 @@
-# Zenix System Dependencies
+# Zenix Core Dependencies
 brew "nushell"
 brew "jujutsu"
 brew "fzf"
-brew "zoxide"
-brew "eza"
-brew "bat"
