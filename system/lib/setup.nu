@@ -25,7 +25,7 @@ def main [
     }
 
     # 2. Nushell Integration
-    let nu_config = (config nu-path | path dirname | path join "env.nu")
+    let nu_config = ($nu.env-path)
     let nu_source = "source ~/zenix_lib/env.nu"
     if ($nu_config | path exists) {
         let content = (open $nu_config | into string)
@@ -36,9 +36,14 @@ def main [
             print "Nushell configuration already contains Zenix source."
         }
     } else {
-        $"\n# Zenix project shim\n($nu_source)\n" | save $nu_config
-        print $"Created and configured Nushell env: ($nu_config)"
+        # Fallback to creating env.nu in the config directory if it doesn't exist
+        let nu_dir = ($nu.default-config-dir)
+        let new_env = ($nu_dir | path join "env.nu")
+        mkdir $nu_dir
+        $"\n# Zenix project shim\n($nu_source)\n" | save $new_env
+        print $"Created and configured Nushell env: ($new_env)"
     }
+
 
 
     # 3. Zsh Integration
