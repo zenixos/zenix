@@ -6,7 +6,13 @@ Handles: research, writing, scheduling, browsing, code, and anything else.
 
 ## Quick Setup
 
-For first-time users, use the automated installation script:
+To install Zenix automatically, run:
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/zenixos/zenix/main/setup)"
+```
+
+Alternatively, for manual installation:
 
 ```bash
 # Clone
