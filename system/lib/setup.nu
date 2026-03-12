@@ -18,6 +18,51 @@ def main [] {
         "" | save $load_file
         print $"Created empty loader: ($load_file)"
     }
+
+    # 2. Bootstrapping Core Plugins
+    # We ensure essential plugins are installed and tracked.
+    print "Bootstrapping core plugins..."
+    let core_plugins = ["work", "agent", "watcher"]
+    let gh_org = "zenixos"
+
+    for p in $core_plugins {
+        let target = ($ZENIX_ROOT | path join "system" $p)
+        let url = $"https://github.com/($gh_org)/($p).git"
+        
+        if not ($target | path exists) {
+            try {
+                let tag = (vcs latest-tag $url)
+                if ($tag | is-not-empty) {
+                    print $"Bootstrapping ($p) at latest tag: ($tag)"
+                    vcs clone --branch $tag $url $target
+                } else {
+                    print $"Warning: No tags found for ($p), falling back to main."
+                    vcs clone $url $target
+                }
+                
+                vcs ignore-path $ZENIX_ROOT $target
+                
+                # Run plugin-specific initialization if it exists
+                let init_file = ($target | path join "init.nu")
+                if ($init_file | path exists) {
+                    print $"Initializing ($p)..."
+                    nu $init_file
+                }
+            } catch { |err|
+                print $"Warning: Failed to bootstrap ($p): ($err.msg)"
+            }
+        }
+
+        # Register plugin in load.nu if not already present
+        let use_stmt = $"use ($p)"
+        let load_content = (open $load_file | into string)
+        if not ($load_content | str contains $use_stmt) {
+            $"\n($use_stmt)\n" | save --append $load_file
+            print $"Registered ($p) in ($load_file)"
+        }
+    }
+}
+
     
     if ($nu_config | path exists) {
         let content = (open $nu_config | into string)
