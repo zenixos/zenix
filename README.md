@@ -6,16 +6,17 @@ Handles: research, writing, scheduling, browsing, code, and anything else.
 
 ## Quick Setup
 
-For first-time users, use the automated setup script:
+For first-time users, use the automated installation script:
 
 ```bash
 # Clone
 git clone <repo> ~/zenix
 cd ~/zenix
 
-# Initialize (requires 'nu')
-./setup.sh
+# Install (handles Homebrew, Nushell, Jujutsu, and configs)
+./install.sh
 ```
 
-The script will handle symlinking (`~/zenix`, `~/zenix_lib`), shell configuration (Zsh, Nushell), and plugin discovery.
+The script will handle system dependencies via `Brewfile`, create symlinks (`~/zenix`, `~/zenix_lib`), and update your shell configurations.
+
 
