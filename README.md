@@ -5,13 +5,10 @@ Autonomous agent for high-stake decision-makers.
 ## Quick Setup
 
 ```bash
-# Clone
-gh repo clone zenixos/zenix ~/zenix
-cd ~/zenix
-
-# Setup
-./setup
+gh repo clone zenixos/zenix && cd zenix && ./setup
 ```
+
+
 
 ## Features
 - **Nushell-Native**: Built from the ground up for the structured data shell.

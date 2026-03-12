@@ -46,5 +46,16 @@ else
     exit 1
 fi
 
+# 6. Ensure JJ tracking is active
+if which jj &> /dev/null; then
+    if [ ! -d ".jj" ]; then
+        echo "Initializing Jujutsu..."
+        jj git init --colocate
+    fi
+    echo "Configuring remote tracking..."
+    jj bookmark track main --remote origin 2>/dev/null || true
+fi
+
 echo "--- Zenix Setup Finished! ---"
 echo "Please restart your shell or run: source $TARGET_CONFIG"
+
