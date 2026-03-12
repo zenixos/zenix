@@ -18,10 +18,14 @@ if [ -f "Brewfile" ]; then
     brew bundle --file=Brewfile
 fi
 
-# 3. Create core symlink (Minimal)
+# 3. Create core symlinks
 ROOT_DIR=$(pwd)
 ln -sf "$ROOT_DIR/system/lib" "$HOME/zenix_lib"
-echo "Symlink created: ~/zenix_lib -> $ROOT_DIR/system/lib"
+ln -sf "system/lib/AGENT.md" "AGENT.md"
+ln -sf "system/lib/AGENT.md" "CLAUDE.md"
+mkdir -p "system/data"
+echo "Symlinks and data directory created."
+
 
 # 4. Configure Zsh (Local first, then global)
 ZSH_SHIM="source ~/zenix_lib/env.sh"
