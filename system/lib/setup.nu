@@ -9,9 +9,9 @@ def main [
 
     # 1. Symlinking
     let targets = [
-        { src: ($root), dst: "~/zenix" },
         { src: ($root | path join "system" "lib"), dst: "~/zenix_lib" }
     ]
+
 
     for t in $targets {
         let dst = ($t.dst | path expand)
