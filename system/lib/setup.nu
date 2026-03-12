@@ -26,11 +26,20 @@ def main [
 
     # 2. Nushell Integration
     let nu_config = (config nu-path | path dirname | path join "env.nu")
-    let nu_source = $"source ~/zenix_lib/env.nu"
-    if not (open $nu_config | str contains $nu_source) {
-        $"\n($nu_source)\n" | save --append $nu_config
-        print $"Added source to Nushell env: ($nu_config)"
+    let nu_source = "source ~/zenix_lib/env.nu"
+    if ($nu_config | path exists) {
+        let content = (open $nu_config | into string)
+        if not ($content | str contains $nu_source) {
+            $"\n# Zenix project shim\n($nu_source)\n" | save --append $nu_config
+            print $"Added source to Nushell env: ($nu_config)"
+        } else {
+            print "Nushell configuration already contains Zenix source."
+        }
+    } else {
+        $"\n# Zenix project shim\n($nu_source)\n" | save $nu_config
+        print $"Created and configured Nushell env: ($nu_config)"
     }
+
 
     # 3. Zsh Integration
     let zsh_local = ("~/.zshrc.local" | path expand)
