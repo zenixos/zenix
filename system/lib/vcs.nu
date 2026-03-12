@@ -1,12 +1,26 @@
 # Zenix VCS Engine
 # Shared module for standardizing git + jj workflows across plugins and tools.
 
+# Get the latest tag from a remote repository
+export def "latest-tag" [url: string] {
+    let tags = (do { ^git ls-remote --tags --sort="v:refname" $url } | complete)
+    if $tags.exit_code != 0 { return null }
+    
+    # Extract the last tag from the output (highest version due to sort)
+    let last_line = ($tags.stdout | lines | last)
+    if ($last_line | is-empty) { return null }
+    
+    # Extract the tag name (e.g., refs/tags/v1.0.0 -> v1.0.0)
+    $last_line | split row "\t" | last | str replace "refs/tags/" "" | str replace "^{}" ""
+}
+
 # Clone a repository and initialize jj tracking
 export def clone [
     url: string      # The repository URL
     path: string     # The local path to clone into
     --branch: string # Optional branch/tag to clone
 ] {
+
     let target = ($path | path expand)
     print $"Cloning ($url) into ($target)..."
 

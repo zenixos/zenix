@@ -46,7 +46,15 @@ def main [] {
         
         if not ($target | path exists) {
             try {
-                vcs clone $url $target
+                let tag = (vcs latest-tag $url)
+                if ($tag | is-not-empty) {
+                    print $"Bootstrapping ($p) at latest tag: ($tag)"
+                    vcs clone --branch $tag $url $target
+                } else {
+                    print $"Warning: No tags found for ($p), falling back to main."
+                    vcs clone $url $target
+                }
+                
                 vcs ignore-path $ZENIX_ROOT $target
                 
                 # Run plugin-specific initialization if it exists
