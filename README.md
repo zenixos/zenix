@@ -13,9 +13,10 @@ For first-time users, use the automated installation script:
 git clone <repo> ~/zenix
 cd ~/zenix
 
-# Install (handles Homebrew, Nushell, Jujutsu, and configs)
-./install.sh
+# Setup (handles Homebrew, Nushell, Jujutsu, and configs)
+./setup
 ```
+
 
 The script will handle system dependencies via `Brewfile`, create symlinks (`~/zenix`, `~/zenix_lib`), and update your shell configurations.
 
