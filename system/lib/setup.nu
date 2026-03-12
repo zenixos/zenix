@@ -9,6 +9,13 @@ def main [] {
     # Adds Zenix to the native Nushell environment if not already present.
     let nu_config = ($nu.env-path)
     let nu_source = "source ~/zenix_lib/env.nu"
+    let load_file = ("~/zenix_lib/load.nu" | path expand)
+    
+    # Ensure load.nu exists so 'source' doesn't fail at parser-time
+    if not ($load_file | path exists) {
+        "" | save $load_file
+        print $"Created empty loader: ($load_file)"
+    }
     
     if ($nu_config | path exists) {
         let content = (open $nu_config | into string)
