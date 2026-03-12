@@ -4,9 +4,9 @@
 
 use ~/zenix_lib/vcs.nu
 
+const ZENIX_ROOT = (path self | path dirname | path dirname | path dirname)
+
 def main [] {
-    let root = (path self | path dirname | path dirname | path dirname)
-    
     # 1. Nushell Environment Integration
     # Adds Zenix to the native Nushell environment if not already present.
     let nu_config = ($nu.env-path)
@@ -37,27 +37,27 @@ def main [] {
     # 2. Bootstrapping Core Plugins
     # We ensure essential plugins are installed and tracked.
     print "Bootstrapping core plugins..."
-    let core_plugins = [
-        { name: "work", url: "https://github.com/zenixos/plugin-work.git" }
-        { name: "agent", url: "https://github.com/zenixos/plugin-agent.git" }
-    ]
+    let core_plugins = ["work", "agent", "watcher"]
+    let gh_org = "zenixos"
 
     for p in $core_plugins {
-        let target = ($root | path join "system" "plugin" $p.name)
+        let target = ($ZENIX_ROOT | path join "system" "plugin" $p)
+        let url = $"https://github.com/($gh_org)/plugin-($p).git"
+        
         if not ($target | path exists) {
             try {
-                vcs clone $p.url $target
-                vcs ignore-path $root $target
+                vcs clone $url $target
+                vcs ignore-path $ZENIX_ROOT $target
+                
+                # Run plugin-specific initialization if it exists
+                let init_file = ($target | path join "init.nu")
+                if ($init_file | path exists) {
+                    print $"Initializing ($p)..."
+                    nu $init_file
+                }
             } catch { |err|
-                print $"Warning: Failed to bootstrap ($p.name): ($err.msg)"
+                print $"Warning: Failed to bootstrap ($p): ($err.msg)"
             }
         }
-    }
-
-    # 3. Plugin Discovery & Initialization
-    # Runs init.nu for any plugins that require custom setup.
-    for plugin_init in (glob $"($root)/system/plugin/*/init.nu") {
-        print $"Initializing plugin: ($plugin_init | path dirname | path basename)"
-        nu $plugin_init
     }
 }
