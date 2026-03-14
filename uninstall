@@ -16,7 +16,7 @@ fi
 if [ -f "$HOME/.local/bin/n" ]; then
     chmod -x "$HOME/.local/bin/n"
     rm "$HOME/.local/bin/n"
-    echo "✓ Removed ~/.local/bin/n binary"
+    echo "✓ Removed ~/.local/bin/ n binary"
 fi
 
 # 3. Remove from nushell env.nu
@@ -35,31 +35,20 @@ for config in "$HOME/.zshrc" "$HOME/.bashrc"; do
 done
 echo "✓ Cleaned shell configurations"
 
-# 5. Remove data directory (optional, ask user)
-DATA_DIR="$HOME/.zenix/data"
-if [ -d "$DATA_DIR" ]; then
-    read -p "Remove data directory $DATA_DIR? [y/N] " -n 1 -r
-    echo
-    if [[ $REPLY =~ ^[Yy]$ ]]; then
-        rm -rf "$DATA_DIR"
-        echo "✓ Removed data directory"
-    else
-        echo "✓ Kept data directory"
-    fi
-fi
+# 5. Delete zenix installation directory (includes data)
+INSTALL_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+PROJECT_NAME=$(basename "$INSTALL_DIR")
 
-# 6. Delete zenix installation directory
-ZENIX_DIR="$HOME/Codes/zenix"
-if [ -d "$ZENIX_DIR" ] && [ "$(pwd)" = "$ZENIX_DIR" ]; then
+if [ "$(pwd)" = "$INSTALL_DIR" ]; then
     echo ""
-    read -p "Delete zenix directory $ZENIX_DIR? [y/N] " -n 1 -r
+    read -p "Delete $PROJECT_NAME directory $INSTALL_DIR? [y/N] " -n 1 -r
     echo
     if [[ $REPLY =~ ^[Yy]$ ]]; then
         cd "$HOME"
-        rm -rf "$ZENIX_DIR"
-        echo "✓ Deleted zenix directory"
+        rm -rf "$INSTALL_DIR"
+        echo "✓ Deleted $PROJECT_NAME directory"
     else
-        echo "✓ Kept zenix directory"
+        echo "✓ Kept $PROJECT_NAME directory"
     fi
 fi
 
