@@ -7,7 +7,7 @@ rm -rf ~/Codes/zenix ~/zenix_lib ~/.local/bin/n
 # Remove from nushell env.nu
 let nu_env = $"($env.HOME)/Library/Application Support/nushell/env.nu"
 if ($nu_env | path exists) {
-    open $nu_env | lines | where { not ($in | str contains "zenix") } | str join "\n" | save -f $nu_env
+    open $nu_env | lines | where { not ($in | str contains " zenix ") } | str join "\n" | save -f $nu_env
 }
 
 print "✓ Zenix uninstalled"
