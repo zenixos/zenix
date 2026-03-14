@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 set -e
 
 # Zenix Uninstall Script
@@ -12,9 +12,8 @@ if [ -L "$HOME/zenix_lib" ]; then
     echo "✓ Removed ~/zenix_lib symlink"
 fi
 
-# 2. Remove binary and make it not executable
+# 2. Remove binary
 if [ -f "$HOME/.local/bin/n" ]; then
-    chmod -x "$HOME/.local/bin/n"
     rm "$HOME/.local/bin/n"
     echo "✓ Removed ~/.local/bin/ n binary"
 fi
@@ -22,35 +21,27 @@ fi
 # 3. Remove from nushell env.nu
 NU_ENV="$HOME/Library/Application Support/nushell/env.nu"
 if [ -f "$NU_ENV" ]; then
-    # Remove the source line and the comment above it
     grep -v "zenix" "$NU_ENV" > /tmp/env_clean.nu && mv /tmp/env_clean.nu "$NU_ENV"
     echo "✓ Removed from nushell env.nu"
 fi
 
-# 4. Remove PATH addition from shell configs
-for config in "$HOME/.zshrc" "$HOME/.bashrc"; do
-    if [ -f "$config" ]; then
-        grep -v 'export PATH="\$HOME/.local/bin:\$PATH"' "$config" > /tmp/shell_clean && mv /tmp/shell_clean "$config" 2>/dev/null || true
-    fi
-done
-echo "✓ Cleaned shell configurations"
-
-# 5. Delete zenix installation directory (includes data)
-INSTALL_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+# 4. Delete zenix installation directory (includes data)
+INSTALL_DIR=$(cd "$(dirname "$0")" && pwd)
 PROJECT_NAME=$(basename "$INSTALL_DIR")
 
-if [ "$(pwd)" = "$INSTALL_DIR" ]; then
-    echo ""
-    read -p "Delete $PROJECT_NAME directory $INSTALL_DIR? [y/N] " -n 1 -r
-    echo
-    if [[ $REPLY =~ ^[Yy]$ ]]; then
+echo ""
+printf "Delete %s directory %s? [y/N] " "$PROJECT_NAME" "$INSTALL_DIR"
+read -r REPLY
+case "$REPLY" in
+    [Yy]*)
         cd "$HOME"
         rm -rf "$INSTALL_DIR"
         echo "✓ Deleted $PROJECT_NAME directory"
-    else
+        ;;
+    *)
         echo "✓ Kept $PROJECT_NAME directory"
-    fi
-fi
+        ;;
+esac
 
 echo ""
 echo "--- Zenix Uninstall Complete ---"
