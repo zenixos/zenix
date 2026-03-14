@@ -2,9 +2,8 @@
 # Source this file to enable the 'n' command for Nushell interop
 
 n() {
-    # -l: login mode (loads env)
-    # -c: executes the command string
-    nu -l -c "source ~/zenix_lib/env.nu; $*"
+    # Sources its own env, no login shell needed
+    nu -c "source ~/zenix_lib/env.nu; $*"
 }
 
 # Export for use in subshells (suppressing verbose output in some shells)

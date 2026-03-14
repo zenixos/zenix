@@ -30,8 +30,8 @@ mkdir -p "$BIN_DIR"
 
 cat > "$BIN_DIR/n" << 'EOF'
 #!/bin/bash
-# Zenix wrapper - works in all shell contexts (interactive & non-interactive)
-nu -l -c "source ~/zenix_lib/env.nu; $*"
+# Zenix wrapper - sources its own env, no login shell needed
+nu -c "source ~/zenix_lib/env.nu; $*"
 EOF
 
 chmod +x "$BIN_DIR/n"
