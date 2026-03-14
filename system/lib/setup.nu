@@ -76,12 +76,4 @@ def main [] {
             print $"Registered ($p) in ($load_file)"
         }
     }
-
-    # 3. Register Twin Sync Utility
-    let sync_stmt = "use sync-twin.nu"
-    let load_content = (open $load_file | into string)
-    if not ($load_content | str contains $sync_stmt) {
-        $"\n($sync_stmt)\n" | save --append $load_file
-        print $"Registered sync-twin in ($load_file)"
-    }
 }
