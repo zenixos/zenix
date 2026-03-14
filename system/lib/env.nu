@@ -17,10 +17,7 @@ for env_yaml in (glob $"($env.ZENIX_ROOT)/*/*/env.yaml") {
     }
 }
 
-use plugin
-use agent
-use watcher
-use work
+source ~/zenix_lib/load.nu
 
 # Interactive command aliases
 alias ws = work status -i
