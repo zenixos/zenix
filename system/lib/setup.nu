@@ -37,7 +37,7 @@ def main [] {
     # 2. Bootstrapping Core Plugins
     # We ensure essential plugins are installed and tracked.
     print "Bootstrapping core plugins..."
-    let core_plugins = ["work", "agent", "watcher"]
+    let core_plugins = ["work", "agent", "watcher", "plugin"]
     let gh_org = "zenixos"
 
     for p in $core_plugins {

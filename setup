@@ -59,7 +59,7 @@ fi
 if which jj &> /dev/null; then
     if [ ! -d ".jj" ]; then
         echo "Initializing Jujutsu..."
-        jj git init --colocate
+        jj git init --colocate 2>&1 | grep -v "^Hint:" | grep -v "^Setting the revset"
     fi
     echo "Configuring remote tracking..."
     jj bookmark track main --remote origin 2>/dev/null || true
