@@ -1,48 +1,13 @@
-#!/bin/sh
-set -e
+#!/usr/bin/env nu
 
 # Zenix Uninstall Script
-# Cleans up all traces of zenix installation
+cd ~
+rm -rf ~/Codes/zenix ~/zenix_lib ~/.local/bin/n
 
-echo "--- Zenix Uninstaller ---"
+# Remove from nushell env.nu
+let nu_env = $"($env.HOME)/Library/Application Support/nushell/env.nu"
+if ($nu_env | path exists) {
+    open $nu_env | lines | where { not ($in | str contains "zenix") } | str join "\n" | save -f $nu_env
+}
 
-# 1. Remove symlink
-if [ -L "$HOME/zenix_lib" ]; then
-    rm "$HOME/zenix_lib"
-    echo "✓ Removed ~/zenix_lib symlink"
-fi
-
-# 2. Remove binary
-if [ -f "$HOME/.local/bin/n" ]; then
-    rm "$HOME/.local/bin/n"
-    echo "✓ Removed ~/.local/bin/ n binary"
-fi
-
-# 3. Remove from nushell env.nu
-NU_ENV="$HOME/Library/Application Support/nushell/env.nu"
-if [ -f "$NU_ENV" ]; then
-    grep -v "zenix" "$NU_ENV" > /tmp/env_clean.nu && mv /tmp/env_clean.nu "$NU_ENV"
-    echo "✓ Removed from nushell env.nu"
-fi
-
-# 4. Delete zenix installation directory (includes data)
-INSTALL_DIR=$(cd "$(dirname "$0")" && pwd)
-PROJECT_NAME=$(basename "$INSTALL_DIR")
-
-echo ""
-printf "Delete %s directory %s? [y/N] " "$PROJECT_NAME" "$INSTALL_DIR"
-read -r REPLY
-case "$REPLY" in
-    [Yy]*)
-        cd "$HOME"
-        rm -rf "$INSTALL_DIR"
-        echo "✓ Deleted $PROJECT_NAME directory"
-        ;;
-    *)
-        echo "✓ Kept $PROJECT_NAME directory"
-        ;;
-esac
-
-echo ""
-echo "--- Zenix Uninstall Complete ---"
-echo "Please restart your shell or run: exec \$SHELL"
+print "✓ Zenix uninstalled"
