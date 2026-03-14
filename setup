@@ -24,18 +24,27 @@ ROOT_DIR=$(pwd)
 ln -sf "$ROOT_DIR/system/lib" "$HOME/zenix_lib"
 echo "Symlink created: ~/zenix_lib -> $ROOT_DIR/system/lib"
 
-# 4. Configure Zsh (Local first, then global)
-ZSH_SHIM="source ~/zenix_lib/env.sh"
-if [ -f "$HOME/.zshrc.local" ]; then
-    TARGET_CONFIG="$HOME/.zshrc.local"
-else
-    TARGET_CONFIG="$HOME/.zshrc"
-fi
+# 4. Create 'n' binary wrapper
+BIN_DIR="$HOME/.local/bin"
+mkdir -p "$BIN_DIR"
 
-if ! grep -q "$ZSH_SHIM" "$TARGET_CONFIG"; then
-    echo -e "\n# Zenix project shim\n$ZSH_SHIM" >> "$TARGET_CONFIG"
-    echo "Zsh configuration updated: $TARGET_CONFIG"
-fi
+cat > "$BIN_DIR/n" << 'EOF'
+#!/bin/bash
+# Zenix wrapper - works in all shell contexts (interactive & non-interactive)
+nu -l -c "source ~/zenix_lib/env.nu; $*"
+EOF
+
+chmod +x "$BIN_DIR/n"
+echo "Binary wrapper created: $BIN_DIR/n"
+
+# Ensure ~/.local/bin is in PATH
+PATH_EXPORT='export PATH="$HOME/.local/bin:$PATH"'
+for config in "$HOME/.zshrc" "$HOME/.bashrc"; do
+    if [ -f "$config" ] && ! grep -q "$PATH_EXPORT" "$config" 2>/dev/null; then
+        echo "$PATH_EXPORT" >> "$config"
+        echo "Added ~/.local/bin to PATH in $(basename $config)"
+    fi
+done
 
 # 5. Run Nushell setup for Nu-specific configuration
 if command -v nu &> /dev/null; then
