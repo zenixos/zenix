@@ -1,0 +1,53 @@
+#!/bin/bash
+set -e
+
+# Zenix Uninstall Script
+# Cleans up all traces of zenix installation
+
+echo "--- Zenix Uninstaller ---"
+
+# 1. Remove symlink
+if [ -L "$HOME/zenix_lib" ]; then
+    rm "$HOME/zenix_lib"
+    echo "✓ Removed ~/zenix_lib symlink"
+fi
+
+# 2. Remove binary
+if [ -f "$HOME/.local/bin/n" ]; then
+    rm "$HOME/.local/bin/n"
+    echo "✓ Removed ~/.local/bin/n binary"
+fi
+
+# 3. Remove from nushell env.nu
+NU_ENV="$HOME/Library/Application Support/nushell/env.nu"
+if [ -f "$NU_ENV" ]; then
+    # Remove the source line and the comment above it
+    grep -v "zenix" "$NU_ENV" > /tmp/env_clean.nu && mv /tmp/env_clean.nu "$NU_ENV"
+    echo "✓ Removed from nushell env.nu"
+fi
+
+# 4. Remove PATH addition from shell configs
+for config in "$HOME/.zshrc" "$HOME/.bashrc"; do
+    if [ -f "$config" ]; then
+        grep -v 'export PATH="\$HOME/.local/bin:\$PATH"' "$config" > /tmp/shell_clean && mv /tmp/shell_clean "$config" 2>/dev/null || true
+    fi
+done
+echo "✓ Cleaned shell configurations"
+
+# 5. Remove data directory (optional, ask user)
+DATA_DIR="$HOME/.zenix/data"
+if [ -d "$DATA_DIR" ]; then
+    read -p "Remove data directory $DATA_DIR? [y/N] " -n 1 -r
+    echo
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        rm -rf "$DATA_DIR"
+        echo "✓ Removed data directory"
+    else
+        echo "✓ Kept data directory"
+    fi
+fi
+
+echo ""
+echo "--- Zenix Uninstall Complete ---"
+echo "You can now safely delete this directory."
+echo "Please restart your shell or run: exec \$SHELL"

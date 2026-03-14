@@ -55,7 +55,7 @@ def main [] {
                     vcs clone $url $target
                 }
                 
-                vcs ignore-path $ZENIX_ROOT $target
+                # Note: No need to add to .gitignore - /system/ folder is already ignored
                 
                 # Run plugin-specific initialization if it exists
                 let init_file = ($target | path join "init.nu")
