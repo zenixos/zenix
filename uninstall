@@ -12,8 +12,9 @@ if [ -L "$HOME/zenix_lib" ]; then
     echo "✓ Removed ~/zenix_lib symlink"
 fi
 
-# 2. Remove binary
+# 2. Remove binary and make it not executable
 if [ -f "$HOME/.local/bin/n" ]; then
+    chmod -x "$HOME/.local/bin/n"
     rm "$HOME/.local/bin/n"
     echo "✓ Removed ~/.local/bin/n binary"
 fi
@@ -47,7 +48,21 @@ if [ -d "$DATA_DIR" ]; then
     fi
 fi
 
+# 6. Delete zenix installation directory
+ZENIX_DIR="$HOME/Codes/zenix"
+if [ -d "$ZENIX_DIR" ] && [ "$(pwd)" = "$ZENIX_DIR" ]; then
+    echo ""
+    read -p "Delete zenix directory $ZENIX_DIR? [y/N] " -n 1 -r
+    echo
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        cd "$HOME"
+        rm -rf "$ZENIX_DIR"
+        echo "✓ Deleted zenix directory"
+    else
+        echo "✓ Kept zenix directory"
+    fi
+fi
+
 echo ""
 echo "--- Zenix Uninstall Complete ---"
-echo "You can now safely delete this directory."
 echo "Please restart your shell or run: exec \$SHELL"
