@@ -13,7 +13,7 @@ Handles: research, writing, scheduling, browsing, code, and anything else.
 | Action | Command |
 |--------|---------|
 | **BEFORE** any edit | `work on 'task'` |
-| **AFTER** done | `work done "summary"` |
+| **AFTER** done | `work sync "summary"` |
 | **PUSH** to remote | `work clean && jj git push` |
 
 ### Workspace
