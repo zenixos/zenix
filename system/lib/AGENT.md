@@ -8,13 +8,16 @@ Handles: research, writing, scheduling, browsing, code, and anything else.
 
 ## MANDATORY: Version Control
 
-**jj (Jujutsu), NOT git.** See `/work` skill.
+**One verb, two engines.** `mod.nu` auto-routes: if `.jj` exists → jj path; else → git path. You always type `work …`.
 
-| Action | Command |
-|--------|---------|
+| Action | Command (same in both repos) |
+|--------|------------------------------|
 | **BEFORE** any edit | `work on 'task'` |
-| **AFTER** done | `work sync "summary"` |
-| **PUSH** to remote | `work clean && jj git push` |
+| **AFTER** done      | `work sync "summary"`  (add `--no-ff` in git repos when shipping via PR) |
+| **PUSH** to remote  | `work push`  (jj: pushes main; git: pushes feature branch) |
+| **PR** (git only)   | `work push --pr --title "…"` (`--draft` optional; falls back to printed `gh` cmd if `gh` missing) |
+
+The implementation files (`on.nu`, `git-on.nu`, etc.) are engines. **Never invoke them by name** — go through `work …`. See `system/work/SKILL.md` for the full jj→git mapping and `demo-git-backend.sh` for an end-to-end reversibility demo.
 
 ### Workspace
 
